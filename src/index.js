@@ -1202,7 +1202,7 @@ const GRAFICAS = "https://quickchart.io/chart"; // Dibuja las gráficas. Gratis 
 const PRECIOS = "https://xaus.com/api/v1/spot"; // Gratis, sin clave y con uso comercial permitido
 const PIE = `\n\n${CONTACTO}\n\n${AVISO_RIESGO}`;
 
-const AVISO_SENAL = "⚠️ Señal educativa para cuenta demo. No garantiza ganancias y puedes perder dinero.";
+const AVISO_SENAL = "⚠️ No garantiza ganancias y puedes perder dinero.";
 
 const INSTRUCCIONES = `Eres el redactor de BullTrade, una comunidad de trading en español en Telegram.
 Recibes la idea del administrador y devuelves el mensaje final para publicarlo en el canal.
@@ -2316,7 +2316,7 @@ async function resumenSemanal(env) {
 ${detalle}
 R es lo que se arriesga en cada señal: +1R es ganar lo mismo que arriesgaste y -1R es perderlo.
 
-Son las señales publicadas en este canal, para cuenta demo. Lo que pasó esta semana no garantiza la próxima.`;
+Son las señales publicadas en este canal. Lo que pasó esta semana no garantiza la próxima.`;
 }
 
 // ---------- Señales de TradingView ----------
@@ -2347,7 +2347,7 @@ const EMOJI_TP = ["🍼", "🎓", "💼", "👑"]; // Bull bebé, profesor, mill
 
 function formatoSenal(texto) {
   const entrada = /^(COMPRA|VENTA)\b/.test(texto);
-  const [titulo, ...lineas] = texto.replace(/^((?:COMPRA|VENTA|CIERRE)?\s*)([A-Z]{6,7})\b/, (_, antes, mercado) => antes + (MERCADOS_SENAL[mercado] || mercado)).split("\n");
+  const [titulo, ...lineas] = texto.replace(" Solo para demo.", "").replace(/^((?:COMPRA|VENTA|CIERRE)?\s*)([A-Z]{6,7})\b/, (_, antes, mercado) => antes + (MERCADOS_SENAL[mercado] || mercado)).split("\n");
   const toque = titulo.match(/^(.+): tocó TP([1-4]) en ([\d.,]*\d)(?:\. (Mueve el stop[^:]*: .+))?$/);
   const cierre = titulo.match(/^CIERRE (.+?): (.+)\. Objetivos tocados: (\d de \d)\. Resultado: ([+-]?[\d.]+)R$/);
 
