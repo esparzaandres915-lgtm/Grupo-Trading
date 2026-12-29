@@ -1487,7 +1487,8 @@ async function publicarSenal(cuerpo, env) {
 function formatoSenal(texto) {
   const entrada = /^(COMPRA|VENTA)\b/.test(texto);
   const simbolo = texto.startsWith("COMPRA") ? "🟢" : texto.startsWith("VENTA") ? "🔴" : texto.startsWith("CIERRE") ? "🏁" : /tocó TP\d/.test(texto) ? "🎯" : "📊";
-  const cuerpo = simbolo + " " + texto + (entrada ? "\n\n" + AVISO_SENAL : "");
+  const nombres = texto.replace(/\bTP([1-4])\b/g, "Take Profit $1").replace("Objetivos tocados", "Take Profits tocados");
+  const cuerpo = simbolo + " " + nombres + (entrada ? "\n\n" + AVISO_SENAL : "");
   const pie = conFormato(entrada ? "\n\n" + CONTACTO : PIE);
   const imagen = tarjeta(texto);
   return {
@@ -1497,10 +1498,10 @@ function formatoSenal(texto) {
   };
 }
 
-// Cada objetivo y cada cierre lleva su tarjeta, también cuando la señal pierde.
+// Cada Take Profit y cada cierre lleva su tarjeta, también cuando la señal pierde.
 function tarjeta(texto) {
-  const objetivo = texto.match(/tocó TP([1-4])/)?.[1];
-  if (objetivo) return "tp" + objetivo;
+  const takeProfit = texto.match(/tocó TP([1-4])/)?.[1];
+  if (takeProfit) return "tp" + takeProfit;
   const resultado = texto.match(/^CIERRE [\s\S]*Resultado: ([+-]?\d+(?:\.\d+)?)R/)?.[1];
   if (resultado === undefined) return "";
   if (/Objetivos tocados: 4 de 4/.test(texto)) return "tp4";
