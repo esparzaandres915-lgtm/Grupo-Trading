@@ -8,6 +8,8 @@
   "ai": { "binding": "AI" },
   // Memoria del bot. Cloudflare la crea al instalar
   "kv_namespaces": [{ "binding": "DATOS" }],
-  // Todos los días a las 9:00 a. m. de Colombia (14:00 UTC)
-  "triggers": { "crons": ["0 14 * * *"] }
+  // Cada 5 minutos revisa si hay algo para publicar
+  "triggers": { "crons": ["*/5 * * * *"] },
+  // Cloudflare pide este bloque para probar los cambios antes de aprobarlos. Vacío, la prueba no toca tu bot
+  "previews": {}
 }

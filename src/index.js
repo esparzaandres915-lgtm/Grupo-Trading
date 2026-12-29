@@ -4,7 +4,8 @@
 // 1. Contesta los mensajes privados que llegan a tu cuenta de Telegram y te avisa cuando te necesitan a ti.
 // 2. Le escribes una idea al bot, él la redacta mejor y la publica en tu canal.
 // 3. Recibe las alertas del indicador de TradingView y las publica en el canal sin cambiar ningún precio.
-// 4. Publica solo mensajes ya escritos (conceptos, mercado y motivación) y el resumen semanal de las señales.
+// 4. Publica solo: saludo con los datos del día, precios, conceptos, psicología, motivación y el resumen de las señales.
+// 5. Programa mensajes y fotos para la hora que elijas.
 //
 // AJUSTES (en Cloudflare, nunca dentro de este código)
 // BOT_TOKEN  secreto   Token que te da @BotFather.
@@ -12,9 +13,10 @@
 // AI         conexión  Workers AI. Es quien redacta.
 // DATOS      conexión  Un espacio KV. Ahí el bot guarda tu número, tu canal, la guía y las conversaciones recientes.
 //
-// HORARIO    Cron Trigger "0 14 * * *": todos los días a las 9:00 de la mañana, hora de Colombia.
+// HORARIO    Cron Trigger "*/5 * * * *": cada 5 minutos revisa si hay algo para publicar.
 //
 // PARA CAMBIAR PRECIOS O RESPUESTAS: edita solo la parte "LO QUE CONTESTA EL BOT" y vuelve a publicar.
+// PARA CAMBIAR HORARIOS O MENSAJES: edita solo la parte "LO QUE PUBLICA SOLO".
 
 // ========== LO QUE CONTESTA EL BOT ==========
 
@@ -100,19 +102,83 @@ const MAXIMO_IA_POR_DIA = 25; // Respuestas con IA por persona al día
 
 // ========== LO QUE PUBLICA SOLO ==========
 
-// Qué sale cada día. Deja "" en los días sin mensaje. Opciones: "concepto", "mercado", "animo" y "resumen".
-const SEMANA = {
-  lunes: "concepto",
-  martes: "",
-  miercoles: "mercado",
-  jueves: "",
-  viernes: "concepto",
-  sabado: "animo",
-  domingo: "resumen",
+// Qué sale cada día y a qué hora de Colombia. Las horas van en formato de 24 horas y de 5 en 5 minutos.
+// Opciones: "saludo", "precios", "concepto", "mercado", "psicologia", "animo" y "resumen".
+// Para quitar un mensaje, borra su parte. Deja {} en un día sin mensajes.
+const PROGRAMA = {
+  lunes: { "07:00": "saludo", "09:00": "concepto", "13:00": "precios", "20:00": "psicologia" },
+  martes: { "07:00": "saludo", "13:00": "precios", "20:00": "psicologia" },
+  miercoles: { "07:00": "saludo", "09:00": "mercado", "13:00": "precios", "20:00": "psicologia" },
+  jueves: { "07:00": "saludo", "13:00": "precios", "20:00": "psicologia" },
+  viernes: { "07:00": "saludo", "09:00": "concepto", "13:00": "precios", "20:00": "psicologia" },
+  sabado: { "09:00": "animo" },
+  domingo: { "09:00": "resumen" },
 };
 
+// Van al final de lo que redacta o publica el bot. Lo que va entre ** sale en negrita y entre __ en cursiva.
+const CONTACTO = "💬 **Escríbenos** 👉 @BULLTRADSIGNALS";
+const AVISO_RIESGO = "__Contenido educativo. Operar tiene riesgo de pérdida.__";
+
+// Saludos de la mañana. Cada semana sale uno distinto del mismo día.
+const SALUDOS = {
+  lunes: [
+    "Arranca una semana nueva. Antes de abrir el gráfico, decide cuánto estás dispuesto a perder hoy. Lo demás viene después.",
+    "Lunes de empezar en limpio. Lo que pasó la semana pasada ya quedó anotado en tu diario, no lo cargues a la primera operación.",
+    "Nueva semana, mismas reglas. Tómate el café, mira el panorama completo y no corras por entrar.",
+  ],
+  martes: [
+    "Hoy te propongo algo sencillo: una sola operación bien pensada vale más que cinco por impulso.",
+    "Si ayer salió bien, sigue igual. Si salió mal, también sigue igual: con tu plan y con tu tamaño de siempre.",
+    "Antes de buscar entradas, marca en el gráfico las zonas que te importan. Lo que pase en la mitad es ruido.",
+  ],
+  miercoles: [
+    "Mitad de semana. Buen momento para revisar si has respetado tus reglas, sin mirar todavía cuánto ganaste o perdiste.",
+    "Hoy pregúntate antes de cada entrada: ¿la tomaría si acabara de sentarme frente a la pantalla?",
+    "La paciencia también se entrena. Si el precio no llega a tu zona, no hay operación, y está bien.",
+  ],
+  jueves: [
+    "No hace falta operar todos los días. Hace falta estar listo cuando aparece lo que estabas esperando.",
+    "Revisa el tamaño de tus posiciones. Si una te quita la calma, probablemente es demasiado grande.",
+    "Hoy anota por qué entras antes de entrar. Si te cuesta escribirlo, todavía no es una operación.",
+  ],
+  viernes: [
+    "Último día de la semana. Cuidado con querer cerrar en verde a la fuerza: esa prisa suele salir cara.",
+    "Viernes de repaso. Elige una operación de esta semana y mira qué harías igual y qué cambiarías.",
+    "Antes del descanso, revisa si vas a dejar algo abierto. El lunes el precio puede abrir en otro lugar.",
+  ],
+};
+
+// Datos y reuniones que más mueven el mercado en 2027, con la hora del lugar donde se publican.
+// Fuentes: bls.gov, bea.gov, federalreserve.gov y ecb.europa.eu, consultadas el 28 de diciembre de 2026.
+const EEUU = "America/New_York";
+const CALENDARIO = [
+  {
+    nombre: "empleo de Estados Unidos (NFP)", hora: "08:30", zona: EEUU,
+    fechas: ["2027-01-08", "2027-02-05", "2027-03-05", "2027-04-02", "2027-05-07", "2027-06-04", "2027-07-02", "2027-08-06", "2027-09-03", "2027-10-08", "2027-11-05", "2027-12-03"],
+  },
+  {
+    nombre: "inflación de Estados Unidos (IPC)", hora: "08:30", zona: EEUU,
+    fechas: ["2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13", "2027-05-12", "2027-06-10", "2027-07-14", "2027-08-11", "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10"],
+  },
+  {
+    nombre: "PIB e inflación PCE de Estados Unidos", hora: "08:30", zona: EEUU,
+    fechas: ["2027-01-28", "2027-02-25", "2027-03-31", "2027-04-29", "2027-05-27", "2027-06-25", "2027-07-29", "2027-08-25", "2027-09-30", "2027-10-28", "2027-11-24", "2027-12-22"],
+  },
+  {
+    nombre: "decisión de tasas de la Reserva Federal", hora: "14:00", zona: EEUU,
+    fechas: ["2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-11-17"],
+  },
+  {
+    nombre: "decisión de tasas del Banco Central Europeo", hora: "14:15", zona: "Europe/Berlin",
+    fechas: ["2027-02-04", "2027-03-18", "2027-04-29", "2027-06-10", "2027-07-22", "2027-09-09", "2027-10-28", "2027-12-16"],
+  },
+];
+
+// Días entre semana en que casi todos los mercados cierran.
+const CERRADO = ["2027-01-01", "2027-03-26", "2027-12-24"];
+
 // Los mensajes salen en este orden y, al terminar la lista, empiezan de nuevo.
-// Para agregar uno, escríbelo entre comillas invertidas y termina con una coma. Lo que va entre ** sale en negrita.
+// Para agregar uno, escríbelo entre comillas invertidas y termina con una coma. Una línea que empieza con > sale como cita.
 const MENSAJES = {
   concepto: [
     `🕯 **¿Qué te cuenta una vela?**
@@ -293,6 +359,188 @@ Su precio influye en la inflación, en el transporte y en las monedas de los pa�
 
 Lo mueven la producción, la demanda mundial y los conflictos. Es otra pieza para entender el contexto.`,
   ],
+  psicologia: [
+    `🧠 **El trader que no sabe quedarse quieto**
+
+Llevas una hora mirando el gráfico, no pasa nada y de repente cualquier vela parece una oportunidad.
+
+• **Bajas el listón.** Entras con dos condiciones de las cuatro que pides siempre.
+• **Cambias de mercado.** Saltas al que se mueve, aunque no lo conozcas.
+• **Reduces la temporalidad.** Buscas en 1 minuto lo que no apareció en 15.
+• **Confundes estar ocupado con avanzar.** Más clics no son más trabajo.
+
+✅ **Qué hacer:** pon una alerta en tu zona y cierra el gráfico hasta que suene.
+
+> Esperar también es parte del oficio.`,
+    `🧠 **Después de una pérdida**
+
+El mercado no sabe que perdiste. Tú sí, y ahí empieza el problema.
+
+• **Doblas el tamaño.** Quieres recuperar en una lo que perdiste en otra.
+• **Entras sin señal.** La prisa ocupa el lugar del plan.
+• **Culpas a la estrategia.** La cambias por una sola operación.
+• **Escondes el resultado.** No lo anotas y pierdes la lección.
+
+✅ **Qué hacer:** decide hoy cuántas pérdidas seguidas te sacan de la pantalla. Cuando lleguen, cierra sin discutir.
+
+> Una pérdida pequeña se supera. Una revancha, no siempre.`,
+    `🧠 **El peligro de una buena racha**
+
+Tres operaciones buenas y ya te sientes intocable. Casi nadie se cuida de este momento.
+
+• **Subes el riesgo.** Crees que el dinero ganado vale menos.
+• **Te saltas pasos.** Si todo sale bien, ¿para qué revisar?
+• **Buscas más entradas.** Quieres que el día no termine.
+• **Dejas de escuchar.** Nadie puede decirte que vas mal.
+
+✅ **Qué hacer:** mantén el mismo tamaño ganes o pierdas, y cámbialo solo en una revisión mensual.
+
+> La racha es prestada. Las reglas son tuyas.`,
+    `🧠 **Mover el stop "solo un poquito"**
+
+Parece un detalle. Es la forma más silenciosa de perder el control.
+
+• **Le das otra oportunidad al precio.** Después otra, y otra más.
+• **Cambias la razón de la entrada.** Era rápida y ahora es "de largo plazo".
+• **Miras el dinero, no el gráfico.** Duele aceptar la cifra.
+• **Aprendes mal.** Si una vez se devuelve, lo repites siempre.
+
+✅ **Qué hacer:** pon el stop al mismo tiempo que la entrada. Solo se mueve para arriesgar menos.
+
+> El stop no te quita dinero. Te quita la duda.`,
+    `🧠 **Miedo a quedarse por fuera**
+
+La vela ya voló, todos hablan de ella y sientes que eres el único que no está.
+
+• **Entras tarde.** Compras donde otros ya están tomando ganancias.
+• **No sabes dónde poner el stop.** Quedó demasiado lejos.
+• **Copias sin entender.** Si se devuelve, no sabes qué hacer.
+• **Te comparas.** Ves el acierto ajeno, no sus pérdidas.
+
+✅ **Qué hacer:** si no estabas antes del movimiento, espera el siguiente. Anótalo y sigue.
+
+> El tren que se fue no era el último.`,
+    `🧠 **Cerrar las ganancias por miedo**
+
+Vas ganando, el precio respira un poco y sales corriendo. Con las pérdidas, en cambio, esperas.
+
+• **Cortas lo bueno.** Tomas la mitad de lo que planeaste.
+• **Aguantas lo malo.** Esperas que vuelva a la entrada.
+• **Rompes tu relación riesgo beneficio.** Ganas chico y pierdes grande.
+• **Te arrepientes.** Vuelves a entrar en peor lugar.
+
+✅ **Qué hacer:** define tus objetivos antes de entrar y deja las órdenes puestas.
+
+> Decide con la cabeza fría lo que harás con el corazón caliente.`,
+    `🧠 **Mirar la cuenta cada minuto**
+
+El saldo sube y baja, y tu ánimo con él.
+
+• **Operas el número, no el gráfico.** Cierras porque "ya es suficiente".
+• **Te cansas antes.** Cada tic se siente como una noticia.
+• **Pierdes el contexto.** Olvidas por qué entraste.
+• **Juzgas muy pronto.** Una operación abierta aún no es un resultado.
+
+✅ **Qué hacer:** oculta la ganancia en dinero de tu plataforma y revisa en unidades de riesgo.
+
+> Lo que miras todo el tiempo termina mandando sobre ti.`,
+    `🧠 **Cambiar de estrategia cada semana**
+
+Siempre hay un video nuevo con el método que sí funciona. Y el tuyo se queda a medias.
+
+• **Pruebas con cinco operaciones.** No alcanzan para saber nada.
+• **Mezclas reglas.** Terminas con un sistema que nadie ha probado.
+• **Huyes de la mala racha.** Todas las estrategias tienen una.
+• **Empiezas de cero.** Otra vez, y otra.
+
+✅ **Qué hacer:** elige una, escribe sus reglas y pruébala en demo con muchas operaciones antes de juzgarla.
+
+> Cavar un pozo hondo da más agua que cavar diez pequeños.`,
+    `🧠 **Buscar solo lo que te da la razón**
+
+Ya decidiste que sube. Ahora solo ves las pruebas de que sube.
+
+• **Ignoras lo contrario.** Esa resistencia "no importa hoy".
+• **Preguntas a quien piensa igual.** Y sales más convencido.
+• **Agregas indicadores.** Hasta que uno diga que sí.
+• **Te enamoras de la idea.** Salir parece una traición.
+
+✅ **Qué hacer:** antes de entrar, escribe una razón por la que podrías estar equivocado y qué precio lo confirmaría.
+
+> El mercado no discute. Solo se mueve.`,
+    `🧠 **Operar cansado**
+
+Dormiste mal, tuviste un día pesado y aun así abres el gráfico.
+
+• **Lees mal.** Confundes compra con venta o pones mal el tamaño.
+• **Reaccionas en vez de decidir.** Todo parece urgente.
+• **Buscas alivio.** Una ganancia para arreglar el día.
+• **No paras a tiempo.** Tampoco tienes fuerza para cerrar.
+
+✅ **Qué hacer:** antes de empezar, califica tu energía de 1 a 10. Con menos de 6, hoy solo miras.
+
+> Tu cabeza es la herramienta más cara que tienes. Cuídala.`,
+    `🧠 **Querer ganar una cifra diaria**
+
+"Hoy tengo que hacer 50 dólares". El mercado no se enteró de tu meta.
+
+• **Fuerzas entradas.** Te falta poco y tomas cualquier cosa.
+• **Arriesgas de más.** Para llegar antes.
+• **Paras cuando no toca.** O sigues cuando ya debías parar.
+• **Conviertes un buen día en fracaso.** Seguiste el plan, pero faltaron 10.
+
+✅ **Qué hacer:** cambia la meta de dinero por una de proceso, como cumplir tus reglas en todas las operaciones del día.
+
+> Controlas lo que haces, no lo que te paga el mercado.`,
+    `🧠 **El trader que nunca se anima**
+
+Estudias, marcas la zona, llega el precio y no entras. Luego ves cómo se cumplió sin ti.
+
+• **Pides certeza.** Siempre falta una vela más.
+• **Recuerdas la última pérdida.** Y pesa más que tu plan.
+• **Arriesgas demasiado.** Por eso da tanto miedo.
+• **Compensas después.** Entras tarde en la siguiente.
+
+✅ **Qué hacer:** baja el tamaño hasta que perder no te mueva el día, o vuelve a demo para recuperar confianza.
+
+> El miedo suele hablar del tamaño, no del gráfico.`,
+    `🧠 **Tu diario no es para presumir**
+
+Muchos llevan diario. Pocos escriben lo que de verdad pasó.
+
+• **Anotas solo las buenas.** Y te crees mejor de lo que eres.
+• **Escribes el resultado y nada más.** Falta el porqué.
+• **Lo dejas para el domingo.** Ya olvidaste qué sentías.
+• **Nunca lo relees.** Es un cajón, no un espejo.
+
+✅ **Qué hacer:** tres líneas por operación, el mismo día: por qué entré, qué sentí, qué haría distinto.
+
+> Lo que escribes con honestidad te ahorra el mismo error.`,
+    `🧠 **Seguir señales a ciegas**
+
+Una señal puede servir para aprender. Copiarla sin pensar, no.
+
+• **No sabes cuánto arriesgas.** Usas el tamaño que "se siente bien".
+• **Entras tarde.** El precio ya no es el de la señal.
+• **Ignoras el stop.** Porque alguien dijo que iba a subir.
+• **No aprendes nada.** Si se acaba el canal, vuelves a cero.
+
+✅ **Qué hacer:** antes de copiar una, búscala en el gráfico, calcula tu riesgo y pruébala primero en demo.
+
+> Que otro te muestre el camino no significa que camine por ti.`,
+    `🧠 **La operación que no puedes soltar**
+
+Ya cerró, pero sigues ahí, repasándola.
+
+• **Miras qué habría pasado.** Y te castigas con un precio que no existía.
+• **Quieres volver a entrar.** Solo para tener la razón.
+• **Cuentas la historia a todos.** Buscas que alguien culpe al mercado.
+• **Llegas distraído a la siguiente.** Sigues en la anterior.
+
+✅ **Qué hacer:** escribe una lección en una frase, cierra el gráfico y haz algo lejos de la pantalla durante 20 minutos.
+
+> Cada operación merece una cabeza nueva.`,
+  ],
   animo: [
     `💚 **Vas a tu ritmo**
 
@@ -354,6 +602,11 @@ const ESPERA_IA = 22000; // Cloudflare corta el trabajo a los 30 segundos
 const LIMITE_TEXTO = 4096; // Límites de Telegram
 const LIMITE_PIE = 1024;
 
+// Imágenes que acompañan los mensajes. Están en la carpeta "imagenes" del repositorio.
+const IMAGENES = "https://raw.githubusercontent.com/esparzaandres915-lgtm/Grupo-Trading/main/imagenes/";
+const PRECIOS = "https://xaus.com/api/v1/spot"; // Gratis, sin clave y con uso comercial permitido
+const PIE = `\n\n${CONTACTO}\n\n${AVISO_RIESGO}`;
+
 const AVISO_SENAL = "⚠️ Señal educativa para cuenta demo. No garantiza ganancias y puedes perder dinero.";
 
 const INSTRUCCIONES = `Eres el redactor de BullTrade, una comunidad de trading en español en Telegram.
@@ -379,6 +632,8 @@ const AYUDA = `Escríbeme una idea y la publico en el canal bien redactada. Tamb
 
 /borrador y tu idea: te la muestro antes de publicarla.
 /exacto y tu texto: lo publico tal cual, sin cambiarlo.
+/programar, el día, la hora y tu idea: lo publico a esa hora. Ejemplo: /programar mañana 6 pm directo en TikTok. Sirve con fotos y videos.
+/programados: te muestro lo que está en espera y puedes cancelarlo.
 
 Respuestas en tu cuenta:
 /probar y un mensaje: te muestro qué contestaría, sin enviárselo a nadie.
@@ -386,7 +641,7 @@ Respuestas en tu cuenta:
 Si tú escribes en un chat, ahí me callo ${HORAS_DE_PAUSA} horas.
 
 Mensajes que salen solos:
-/siguiente: te muestro los próximos de cada tema.
+/siguiente: te muestro lo próximo de cada tema y cuándo sale.
 /mensajes apagar o /mensajes encender.
 
 Señales:
@@ -437,7 +692,7 @@ export default {
   },
 
   async scheduled(evento, env, ctx) {
-    ctx.waitUntil(publicarDelDia(new Date(evento.scheduledTime), env));
+    ctx.waitUntil(revisarHorario(evento.scheduledTime, env));
   },
 };
 
@@ -531,13 +786,7 @@ async function atenderMensaje(mensaje, env) {
     return;
   }
   if (orden === "siguiente") {
-    for (const tema of Object.keys(MENSAJES)) {
-      const dias = Object.keys(SEMANA).filter((dia) => SEMANA[dia] === tema).join(" y ");
-      const { mensaje: proximo } = await proximoMensaje(env, tema);
-      const encabezado = `📌 Próximo de "${tema}" (${dias || "sin día asignado"}):\n\n`;
-      const { texto: cuerpo, entidades } = conNegrita(proximo);
-      await enviar(env, mensaje.chat.id, { texto: encabezado + cuerpo, entidades: entidades.map((e) => ({ ...e, offset: e.offset + encabezado.length })) });
-    }
+    await mostrarSiguiente(env, mensaje);
     return;
   }
   if (orden === "senales") {
@@ -554,13 +803,21 @@ async function atenderMensaje(mensaje, env) {
     await responder(env, mensaje, "🧪 Contestaría esto:\n\n" + plan.texto + (notas ? "\n\n" + notas : ""));
     return;
   }
-  if (orden && orden !== "borrador" && orden !== "exacto") {
+  if (orden === "programados") {
+    await mostrarProgramados(env, mensaje);
+    return;
+  }
+  if (orden && !["borrador", "exacto", "programar"].includes(orden)) {
     await responder(env, mensaje, "No conozco esa orden.\n\n" + AYUDA);
     return;
   }
   const canal = await env.DATOS.get("canal");
   if (!canal) {
     await responder(env, mensaje, "Todavía no sé cuál es tu canal. Reenvíame un mensaje de él.");
+    return;
+  }
+  if (orden === "programar") {
+    await programar(env, mensaje, texto);
     return;
   }
   if (!texto) {
@@ -636,7 +893,28 @@ async function atenderBoton(toque, env) {
     return;
   }
 
+  if (accion === "quitar") {
+    const estaba = await env.DATOS.get("prog:" + id);
+    await env.DATOS.delete("prog:" + id);
+    await quitarBotones();
+    await responder(env, control, estaba ? "❌ Cancelado. No se va a publicar." : "Ese mensaje ya salió o ya lo habías cancelado.");
+    return;
+  }
+
   if (!original) throw new Error("Ya no encuentro tu idea original. Escríbela otra vez.");
+  if (accion === "progotra" || accion === "progexacto") {
+    if (!(await env.DATOS.get("prog:" + id))) throw new Error("Ese mensaje ya salió o lo cancelaste.");
+    const idea = leerCuando(leerOrden(original).texto, original.date * 1000).resto;
+    const nuevo = accion === "progexacto" ? { redactado: { texto: idea, entidades: [] }, dudas: [] } : await redactar(env, idea, original);
+    if (nuevo.dudas.length) {
+      await responder(env, control, "⚠️ No lo cambié, porque la nueva versión tenía esto: " + nuevo.dudas.join("; ") + ".");
+      return;
+    }
+    await env.DATOS.put("prog:" + id, JSON.stringify({ ...nuevo.redactado, ...archivoDe(original) }));
+    await editar(env, control.chat.id, control.message_id, nuevo.redactado, archivoDe(control), botonesProgramado(id));
+    return;
+  }
+
   const { redactado, dudas } = await redactar(env, leerOrden(original).texto, original);
 
   if (accion === "otroborrador") {
@@ -662,6 +940,7 @@ async function atenderBoton(toque, env) {
 
 const boton = (text, callback_data) => ({ text, callback_data });
 const BOTONES_BORRADOR = [[boton("✅ Publicar", "publicar")], [boton("🔄 Otra versión", "otroborrador"), boton("❌ Descartar", "descartar")]];
+const botonesProgramado = (id) => [[boton("🔄 Otra versión", "progotra:" + id), boton("✍️ Mi texto tal cual", "progexacto:" + id)], [boton("❌ Cancelar", "quitar:" + id)]];
 const botonesPublicado = (id) => [[boton("🔄 Otra versión", "otra:" + id), boton("🗑 Borrar", "borrar:" + id)]];
 
 function leerOrden(mensaje) {
@@ -822,19 +1101,27 @@ async function redactar(env, idea, mensaje) {
     { role: "system", content: INSTRUCCIONES },
     { role: "user", content: "Idea del administrador:\n" + idea },
   ], 1200);
-  const redactado = conNegrita(crudo);
+  const redactado = conFormato(crudo + PIE);
   const limiteLetras = archivoDe(mensaje).foto || archivoDe(mensaje).video ? LIMITE_PIE : LIMITE_TEXTO;
   if (redactado.texto.length > limiteLetras) throw new Error("El texto quedó más largo de lo que permite Telegram. Prueba con una idea más corta.");
-  return { redactado, dudas: revisar(idea, redactado.texto) };
+  return { redactado, dudas: revisar(idea, conFormato(crudo).texto) };
 }
 
-// Convierte **texto** en negrita con el formato de Telegram.
-function conNegrita(crudo) {
+// Pasa las marcas al formato de Telegram: **negrita**, __cursiva__ y las líneas que empiezan con > como cita.
+function conFormato(crudo) {
   let texto = "";
   const entidades = [];
-  crudo.split(/\*\*(.+?)\*\*/g).forEach((parte, i) => {
-    if (i % 2) entidades.push({ type: "bold", offset: texto.length, length: parte.length });
-    texto += parte;
+  crudo.split("\n").forEach((linea, n) => {
+    if (n) texto += "\n";
+    const inicio = texto.length;
+    const cita = linea.startsWith("> ");
+    for (const parte of (cita ? linea.slice(2) : linea).split(/(\*\*.+?\*\*|__.+?__)/)) {
+      const marca = parte.match(/^(\*\*|__)(.+)\1$/);
+      const letras = marca ? marca[2] : parte;
+      if (marca) entidades.push({ type: marca[1] === "**" ? "bold" : "italic", offset: texto.length, length: letras.length });
+      texto += letras;
+    }
+    if (cita) entidades.push({ type: "blockquote", offset: inicio, length: texto.length - inicio });
   });
   return { texto, entidades };
 }
@@ -864,38 +1151,284 @@ function revisar(idea, texto) {
 // ---------- Mensajes que salen solos ----------
 
 const DIAS = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
+const NOMBRES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const TITULOS = { psicologia: "psicología", animo: "ánimo", concepto: "concepto de trading", resumen: "resultado de las señales" };
+const MINUTO = 60000;
+const DIA = 1440 * MINUTO;
+const COLOMBIA = 5 * 60 * MINUTO; // Colombia está siempre 5 horas detrás de UTC
+
+// Una fecha cuyos campos UTC marcan la hora de Colombia
+const enColombia = (ms) => new Date(ms - COLOMBIA);
+const fechaDe = (local) => local.toISOString().slice(0, 10);
+const decirDia = (local) => `${NOMBRES[local.getUTCDay()]} ${local.getUTCDate()} de ${MESES[local.getUTCMonth()]}`;
+const decirHora = (local) => `${local.getUTCHours() % 12 || 12}:${String(local.getUTCMinutes()).padStart(2, "0")} ${local.getUTCHours() < 12 ? "a. m." : "p. m."}`;
+const minutosDe = (hora) => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3));
+
+async function revisarHorario(ahora, env) {
+  await Promise.all([publicarProgramados(ahora, env), publicarDelDia(ahora, env)]);
+}
 
 async function publicarDelDia(ahora, env) {
+  const local = enColombia(ahora);
+  const minuto = local.getUTCHours() * 60 + local.getUTCMinutes();
+  // Si Cloudflare se salta un turno, el mensaje todavía puede salir en la media hora siguiente.
+  const pendientes = Object.entries(PROGRAMA[DIAS[local.getUTCDay()]]).filter(([hora]) => minuto >= minutosDe(hora) && minuto < minutosDe(hora) + 30);
+  if (!pendientes.length) return;
+
   const [dueno, canal, mensajes] = await Promise.all(["dueno", "canal", "mensajes"].map((dato) => env.DATOS.get(dato)));
   if (!dueno || !canal || mensajes === "no") return;
 
-  const local = new Date(ahora.getTime() - 5 * 3600000); // Colombia está siempre 5 horas detrás de UTC
-  const fecha = local.toISOString().slice(0, 10);
-  const tema = SEMANA[DIAS[local.getUTCDay()]];
-  if (!tema || (await env.DATOS.get("ultimo")) === fecha) return;
-
-  try {
-    if (tema === "resumen") {
-      const resumen = await resumenSemanal(env);
-      if (!resumen) return; // Sin señales cerradas no hay nada que contar
-      await enviar(env, canal, conNegrita(resumen));
-    } else {
-      const { mensaje, turno } = await proximoMensaje(env, tema);
-      await enviar(env, canal, conNegrita(mensaje));
-      await env.DATOS.put("turno:" + tema, String(turno + 1));
-      if ((turno + 1) % MENSAJES[tema].length === 0) {
-        await telegram(env, "sendMessage", { chat_id: dueno, text: `📭 Ya publiqué todos los mensajes de "${tema}". Desde la próxima vez se repiten, salvo que agregues nuevos.` });
-      }
+  for (const [hora, tema] of pendientes) {
+    const marca = `hecho:${fechaDe(local)}:${hora}`;
+    if (await env.DATOS.get(marca)) continue;
+    // Se marca antes de publicar: es mejor que falte un mensaje a que salga repetido.
+    await env.DATOS.put(marca, "si", { expirationTtl: 2 * 86400 });
+    try {
+      const listo = await preparar(env, tema, local);
+      if (!listo) continue;
+      await publicarConImagen(env, canal, listo.contenido);
+      await listo.guardar?.();
+      if (listo.aviso) await telegram(env, "sendMessage", { chat_id: dueno, text: listo.aviso });
+    } catch (error) {
+      await telegram(env, "sendMessage", { chat_id: dueno, text: `❌ No pude publicar el mensaje de hoy (${TITULOS[tema] || tema}). ${error.message}` });
     }
-    await env.DATOS.put("ultimo", fecha);
-  } catch (error) {
-    await telegram(env, "sendMessage", { chat_id: dueno, text: "❌ No pude publicar el mensaje de hoy. " + error.message });
   }
+}
+
+// Arma el mensaje de un tema. Devuelve null cuando ese día no hay nada que publicar.
+async function preparar(env, tema, local) {
+  if (tema === "saludo") return saludo(local);
+  if (tema === "precios") return precios(env, local);
+  if (tema === "resumen") {
+    const resumen = await resumenSemanal(env);
+    return resumen && { contenido: conFormato(resumen + PIE) };
+  }
+  const { mensaje, turno } = await proximoMensaje(env, tema);
+  return {
+    contenido: { ...conFormato(mensaje + PIE), ...(tema === "psicologia" && { foto: `${IMAGENES}psicologia-${(turno % 3) + 1}.jpg` }) },
+    guardar: () => env.DATOS.put("turno:" + tema, String(turno + 1)),
+    aviso: (turno + 1) % MENSAJES[tema].length === 0 ? `📭 Ya publiqué todos los mensajes de "${tema}". Desde la próxima vez se repiten, salvo que agregues nuevos.` : "",
+  };
 }
 
 async function proximoMensaje(env, tema) {
   const turno = Number(await env.DATOS.get("turno:" + tema)) || 0;
   return { mensaje: MENSAJES[tema][turno % MENSAJES[tema].length], turno };
+}
+
+function saludo(local) {
+  const fecha = fechaDe(local);
+  const dia = DIAS[local.getUTCDay()];
+  const frases = SALUDOS[dia] || SALUDOS.lunes;
+  const frase = frases[Math.floor(local.getTime() / (7 * DIA)) % frases.length];
+  const ultimo = CALENDARIO.flatMap((dato) => dato.fechas).sort().at(-1);
+  return {
+    contenido: { ...conFormato(`☀️ **Buenos días, traders**\n\n${frase}\n\n${agenda(fecha)}${PIE}`), foto: `${IMAGENES}saludo-${SALUDOS[dia] ? dia : "lunes"}.jpg` },
+    aviso: dia === "lunes" && fecha > ultimo.slice(0, 8) + "01" ? `📅 Las fechas de noticias que tengo llegan hasta el ${ultimo}. Hay que agregar las del año siguiente.` : "",
+  };
+}
+
+// Lo importante del día según CALENDARIO, con la hora de Colombia.
+function agenda(fecha) {
+  if (CERRADO.includes(fecha)) return "📅 **Hoy es festivo** y la mayoría de los mercados están cerrados o con muy poco movimiento. Buen día para descansar o estudiar.";
+  const datos = CALENDARIO.flatMap((dato) => dato.fechas.map((f) => ({ nombre: dato.nombre, fecha: f, ms: instante(f, dato.hora, dato.zona) }))).sort((a, b) => a.ms - b.ms);
+  const hoy = datos.filter((dato) => dato.fecha === fecha);
+  if (hoy.length) {
+    const lineas = hoy.map((dato) => `• **${decirHora(enColombia(dato.ms))}**: ${dato.nombre}`).join("\n");
+    return `📅 **Hoy en el calendario** (hora de Colombia)\n${lineas}\n\nEl precio puede saltar en las dos direcciones a esa hora. Confírmala en tu calendario económico.`;
+  }
+  const proximo = datos.find((dato) => dato.fecha > fecha);
+  if (!proximo) return "📅 Revisa tu calendario económico antes de empezar.";
+  return `📅 **Lo próximo en el calendario:** ${proximo.nombre}, el ${decirDia(enColombia(proximo.ms))} a las ${decirHora(enColombia(proximo.ms))}, hora de Colombia.`;
+}
+
+// Convierte una hora local de otra ciudad a milisegundos, con su horario de verano.
+function instante(fecha, hora, zona) {
+  const supuesto = Date.parse(`${fecha}T${hora}:00Z`);
+  const partes = new Intl.DateTimeFormat("en-US", { timeZone: zona, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(supuesto);
+  const p = Object.fromEntries(partes.map((x) => [x.type, x.value]));
+  return 2 * supuesto - Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:00Z`);
+}
+
+// "salto" es el cambio más grande que se cree sin revisar. Por encima, el mensaje no sale.
+const ACTIVOS = [
+  { id: "oro", nombre: "🥇 Oro (onza)", decimales: 2, salto: 10, leer: (d) => !d.stale && d.spot_usd_oz },
+  { id: "bitcoin", nombre: "₿ Bitcoin", decimales: 0, salto: 25, leer: (d) => !d.token_stale && d.btc_usd },
+  { id: "euro", nombre: "💶 Euro/dólar", decimales: 4, salto: 5, leer: (d) => !d.fx_stale && d.fx_rates?.EUR && 1 / d.fx_rates.EUR },
+];
+
+async function precios(env, local) {
+  const fecha = fechaDe(local);
+  if (CERRADO.includes(fecha)) return null;
+  const respuesta = await fetch(PRECIOS, { signal: AbortSignal.timeout(10000) }).catch(() => null);
+  if (!respuesta?.ok) throw new Error("La página de precios no respondió.");
+  const datos = await respuesta.json();
+  const previo = await env.DATOS.get("precios", "json");
+  const comparar = previo && previo.fecha < fecha && Date.parse(fecha) - Date.parse(previo.fecha) <= 4 * DIA;
+
+  const nuevo = { fecha };
+  const lineas = [];
+  for (const activo of ACTIVOS) {
+    const valor = Number(activo.leer(datos));
+    if (!(valor > 0)) continue; // Sin dato fresco, no se muestra
+    nuevo[activo.id] = valor;
+    const antes = comparar && previo[activo.id];
+    const cambio = antes ? (valor / antes - 1) * 100 : 0;
+    if (Math.abs(cambio) > activo.salto) throw new Error(`El precio de ${activo.id} cambió demasiado (${cambio.toFixed(1)}%) y puede ser un error.`);
+    const cifra = valor.toLocaleString("en-US", { minimumFractionDigits: activo.decimales, maximumFractionDigits: activo.decimales });
+    const flecha = !antes ? "" : Math.abs(cambio) < 0.005 ? " ➖ sin cambio" : ` ${cambio > 0 ? "🔺 +" : "🔻 "}${cambio.toFixed(2)}%`;
+    lineas.push(`${activo.nombre}: **${cifra}**${flecha}`);
+  }
+  if (!lineas.length) throw new Error("La página de precios no tenía datos recientes.");
+
+  const frente = lineas.some((l) => /[🔺🔻➖]/u.test(l)) ? `\n\nCambio frente al mensaje del ${NOMBRES[new Date(previo.fecha).getUTCDay()]}.` : "";
+  return {
+    contenido: { ...conFormato(`📊 **Así va el mercado**\n\n${lineas.join("\n")}${frente}\n\nSon precios de referencia en dólares, tomados de xaus.com. En tu bróker pueden variar un poco.${PIE}`), foto: IMAGENES + "precios.jpg" },
+    guardar: () => env.DATOS.put("precios", JSON.stringify(nuevo)),
+  };
+}
+
+// Si Telegram no puede cargar la imagen, el mensaje sale igual sin ella.
+async function publicarConImagen(env, chat, contenido) {
+  try {
+    return await enviar(env, chat, contenido);
+  } catch (error) {
+    if (!contenido.foto || !error.message.startsWith("Telegram respondió")) throw error;
+    return enviar(env, chat, { ...contenido, foto: undefined });
+  }
+}
+
+async function mostrarSiguiente(env, mensaje) {
+  const ahora = Date.now();
+  const proximos = [];
+  for (let i = 0; i < 8; i++) {
+    const local = enColombia(ahora + i * DIA);
+    for (const [hora, tema] of Object.entries(PROGRAMA[DIAS[local.getUTCDay()]])) {
+      const momento = new Date(Date.parse(fechaDe(local)) + minutosDe(hora) * MINUTO);
+      if (momento.getTime() > enColombia(ahora).getTime() && !proximos.some((p) => p.tema === tema)) proximos.push({ tema, momento });
+    }
+  }
+  proximos.sort((a, b) => a.momento - b.momento);
+  const apagados = (await env.DATOS.get("mensajes")) === "no";
+  await responder(env, mensaje, (apagados ? "⏸ Los mensajes están apagados. Con /mensajes encender saldrían así:" : "📅 Lo próximo que sale solo, en este orden:") + "\n\n" + proximos.map((p) => `• ${decirDia(p.momento)}, ${decirHora(p.momento)}: ${TITULOS[p.tema] || p.tema}`).join("\n"));
+  for (const { tema, momento } of proximos) {
+    try {
+      const listo = await preparar(env, tema, momento);
+      if (listo) await publicarConImagen(env, mensaje.chat.id, listo.contenido);
+      else await responder(env, mensaje, `"${tema}": por ahora no hay nada que publicar.`);
+    } catch (error) {
+      await responder(env, mensaje, `"${tema}": ${error.message}`);
+    }
+  }
+}
+
+// ---------- Mensajes programados por Andres ----------
+
+// Lee "mañana 6 pm", "viernes a las 18:30" o "15/01 9:00 a. m." al comienzo del texto.
+function leerCuando(completo, ahora) {
+  const original = completo.normalize("NFC");
+  const texto = original.toLowerCase().replace(/[áéíóú]/g, (letra) => "aeiou"["áéíóú".indexOf(letra)]);
+  const formato = /^(?:para )?(?:(?:el )?(hoy|pasado mañana|mañana|domingo|lunes|martes|miercoles|jueves|viernes|sabado|\d{1,2}\/\d{1,2})\b,?\s*)?(?:a las? )?(\d{1,2})(?::(\d{2}))?\s*(a\.?\s?m\b\.?|p\.?\s?m\b\.?|de la (?:mañana|tarde|noche))?(?=[\s,:.\-]|$)[\s,:.\-]*/;
+  const ejemplo = "Escríbelo así: /programar mañana 6 pm y tu mensaje. También sirve hoy, viernes o 15/01.";
+  const partes = texto.match(formato);
+  if (!partes) throw new Error("No entendí el día y la hora. " + ejemplo);
+
+  const [todo, dia, h, m = "00", momento = ""] = partes;
+  let hora = Number(h);
+  if (hora > 23 || Number(m) > 59) throw new Error("Esa hora no existe. " + ejemplo);
+  if (momento) {
+    if (hora < 1 || hora > 12) throw new Error("Esa hora no existe. " + ejemplo);
+    hora = (hora % 12) + (/^p|tarde|noche/.test(momento) ? 12 : 0);
+    if (/noche/.test(momento) && Number(h) === 12) throw new Error("Para la medianoche escribe 12 am y el día en que empieza.");
+  } else if (hora >= 1 && hora <= 12) {
+    throw new Error("¿De la mañana o de la tarde? Ponle am o pm a la hora. " + ejemplo);
+  }
+
+  const local = enColombia(ahora);
+  const hoy = Date.parse(fechaDe(local));
+  const aLas = (hora * 60 + Number(m)) * MINUTO;
+  const yaPaso = hoy + aLas <= local.getTime();
+  let base = hoy;
+  if (dia === "mañana") base += DIA;
+  else if (dia === "pasado mañana") base += 2 * DIA;
+  else if (dia?.includes("/")) {
+    const [d, mes] = dia.split("/").map(Number);
+    const enAno = (ano) => Date.UTC(ano, mes - 1, d);
+    base = enAno(local.getUTCFullYear());
+    if (base + aLas <= local.getTime()) base = enAno(local.getUTCFullYear() + 1);
+    if (new Date(base).getUTCDate() !== d || new Date(base).getUTCMonth() !== mes - 1) throw new Error("Esa fecha no existe. " + ejemplo);
+  } else if (dia && dia !== "hoy") {
+    base += ((DIAS.indexOf(dia) - local.getUTCDay() + 7) % 7) * DIA;
+    if (base === hoy && yaPaso) base += 7 * DIA;
+  } else if (yaPaso) {
+    if (dia === "hoy") throw new Error("Esa hora de hoy ya pasó.");
+    base += DIA;
+  }
+  return { ms: base + aLas + COLOMBIA, resto: original.slice(todo.length).trim() };
+}
+
+const decirMomento = (ms) => `${decirDia(enColombia(ms))}, ${decirHora(enColombia(ms))}`;
+
+async function programar(env, mensaje, texto) {
+  const { ms, resto } = leerCuando(texto, Date.now());
+  const archivo = archivoDe(mensaje);
+  if (!resto && !archivo.foto && !archivo.video) throw new Error("Falta el mensaje. Escríbelo después de la hora.");
+
+  let contenido = { texto: resto, entidades: [] };
+  let nota = "";
+  if (resto) {
+    await telegram(env, "sendChatAction", { chat_id: mensaje.chat.id, action: "typing" });
+    try {
+      const { redactado, dudas } = await redactar(env, resto, mensaje);
+      if (dudas.length) nota = "\n\n⚠️ Dejé tu texto tal cual, porque la versión redactada tenía " + dudas.join("; ") + ".";
+      else contenido = redactado;
+    } catch (error) {
+      nota = "\n\n⚠️ Dejé tu texto tal cual. " + error.message;
+    }
+  }
+
+  const id = `${ms}-${mensaje.message_id}`;
+  await env.DATOS.put("prog:" + id, JSON.stringify({ ...contenido, ...archivo }));
+  await responder(env, mensaje, `🗓 Programado para el ${decirMomento(ms)}, hora de Colombia. Puede tardar hasta 5 minutos en salir.${nota}\n\nAsí se verá:`);
+  await enviar(env, mensaje.chat.id, { ...contenido, ...archivo }, {
+    reply_parameters: { message_id: mensaje.message_id },
+    reply_markup: { inline_keyboard: resto ? botonesProgramado(id) : [[boton("❌ Cancelar", "quitar:" + id)]] },
+  });
+}
+
+async function mostrarProgramados(env, mensaje) {
+  const { keys } = await env.DATOS.list({ prefix: "prog:" });
+  if (!keys.length) {
+    await responder(env, mensaje, "No hay mensajes en espera. Para programar uno: /programar mañana 6 pm y tu mensaje.");
+    return;
+  }
+  for (const { name } of keys.slice(0, 15)) {
+    const contenido = await env.DATOS.get(name, "json");
+    if (!contenido) continue;
+    const id = name.slice(5);
+    const tipo = contenido.foto ? "📷 " : contenido.video ? "🎬 " : "";
+    await responder(env, mensaje, `🗓 ${decirMomento(Number(id.split("-")[0]))}\n\n${tipo}${contenido.texto.slice(0, 600) || "(sin texto)"}`, [[boton("❌ Cancelar", "quitar:" + id)]]);
+  }
+  if (keys.length > 15) await responder(env, mensaje, `Hay ${keys.length - 15} más después de esos.`);
+}
+
+async function publicarProgramados(ahora, env) {
+  const { keys } = await env.DATOS.list({ prefix: "prog:" }); // Vienen en orden de fecha
+  for (const { name } of keys) {
+    if (Number(name.slice(5).split("-")[0]) > ahora) break;
+    const contenido = await env.DATOS.get(name, "json");
+    if (!contenido) continue;
+    await env.DATOS.delete(name); // Se quita antes de publicar, para que nunca salga dos veces
+    const [dueno, canal] = await Promise.all([env.DATOS.get("dueno"), env.DATOS.get("canal")]);
+    try {
+      await enviar(env, canal, contenido);
+      await telegram(env, "sendMessage", { chat_id: dueno, text: "✅ Publiqué lo que programaste:\n\n" + (contenido.texto.slice(0, 300) || "(archivo sin texto)") }).catch(() => {});
+    } catch (error) {
+      await telegram(env, "sendMessage", { chat_id: dueno, text: "❌ No pude publicar lo que programaste. " + error.message + " Te lo dejo aquí para que lo publiques:" });
+      await enviar(env, dueno, contenido, { reply_markup: { inline_keyboard: [[boton("✅ Publicar", "publicar")]] } });
+    }
+  }
 }
 
 // Guarda cada cierre publicado para el resumen del domingo.
@@ -925,7 +1458,7 @@ En total: ${contar(cierres)}
 ${detalle}
 R es lo que se arriesga en cada señal: +1R es ganar lo mismo que arriesgaste y -1R es perderlo.
 
-Son resultados del indicador, para cuenta demo. Lo que pasó esta semana no garantiza lo que pase en la próxima.`;
+Son resultados del indicador, para cuenta demo. Lo que pasó esta semana no garantiza la próxima.`;
 }
 
 // ---------- Señales de TradingView ----------
@@ -943,24 +1476,41 @@ async function publicarSenal(cuerpo, env) {
   try {
     if (!texto) throw new Error("La alerta llegó vacía.");
     if (!privado && !canal) throw new Error("Todavía no sé cuál es tu canal.");
-    await enviar(env, privado ? dueno : canal, formatoSenal(texto));
+    await publicarConImagen(env, privado ? dueno : canal, formatoSenal(texto));
     if (!privado) await anotarCierre(env, texto);
   } catch (error) {
     await telegram(env, "sendMessage", { chat_id: dueno, text: "❌ Una señal no se pudo publicar. " + error.message + "\n\n" + texto });
   }
 }
 
-// Solo agrega un símbolo, negrita en la primera línea y el aviso. Los precios quedan como los mandó el indicador.
+// Agrega un símbolo, la tarjeta y el aviso. Los precios quedan como los mandó el indicador.
 function formatoSenal(texto) {
   const entrada = /^(COMPRA|VENTA)\b/.test(texto);
   const simbolo = texto.startsWith("COMPRA") ? "🟢" : texto.startsWith("VENTA") ? "🔴" : texto.startsWith("CIERRE") ? "🏁" : /tocó TP\d/.test(texto) ? "🎯" : "📊";
-  const final = simbolo + " " + texto + (entrada ? "\n\n" + AVISO_SENAL : "");
-  return { texto: final, entidades: entrada ? [{ type: "bold", offset: 0, length: final.indexOf("\n") }] : [] };
+  const nombres = texto.replace(/\bTP([1-4])\b/g, "Take Profit $1").replace("Objetivos tocados", "Take Profits tocados");
+  const cuerpo = simbolo + " " + nombres + (entrada ? "\n\n" + AVISO_SENAL : "");
+  const pie = conFormato(entrada ? "\n\n" + CONTACTO : PIE);
+  const imagen = tarjeta(texto);
+  return {
+    texto: cuerpo + pie.texto,
+    entidades: [...(entrada ? [{ type: "bold", offset: 0, length: cuerpo.indexOf("\n") }] : []), ...pie.entidades.map((e) => ({ ...e, offset: e.offset + cuerpo.length }))],
+    ...(imagen && { foto: IMAGENES + imagen + ".jpg" }),
+  };
+}
+
+// Cada Take Profit y cada cierre lleva su tarjeta, también cuando la señal pierde.
+function tarjeta(texto) {
+  const takeProfit = texto.match(/tocó TP([1-4])/)?.[1];
+  if (takeProfit) return "tp" + takeProfit;
+  const resultado = texto.match(/^CIERRE [\s\S]*Resultado: ([+-]?\d+(?:\.\d+)?)R/)?.[1];
+  if (resultado === undefined) return "";
+  if (/Objetivos tocados: 4 de 4/.test(texto)) return "tp4";
+  return Number(resultado) > 0 ? "ganada" : Number(resultado) < 0 ? "perdida" : "neutra";
 }
 
 // ---------- Telegram ----------
 
-async function telegram(env, metodo, datos) {
+async function telegram(env, metodo, datos, intentos = 3) {
   let respuesta;
   try {
     respuesta = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${metodo}`, {
@@ -972,14 +1522,21 @@ async function telegram(env, metodo, datos) {
     throw new Error("No hubo conexión con Telegram."); // Sin el detalle, que podría mostrar el token
   }
   const resultado = await respuesta.json();
-  if (!resultado.ok) throw new Error("Telegram respondió: " + resultado.description);
-  return resultado.result;
+  if (resultado.ok) return resultado.result;
+
+  // Telegram pide esperar cuando recibe varios mensajes seguidos. Si es poco, se espera y se repite.
+  const espera = resultado.parameters?.retry_after;
+  if (espera <= 5 && intentos > 1) {
+    await new Promise((seguir) => setTimeout(seguir, espera * 1000 + 300));
+    return telegram(env, metodo, datos, intentos - 1);
+  }
+  throw new Error("Telegram respondió: " + resultado.description);
 }
 
 function enviar(env, chat, { texto, entidades = [], foto, video }, extra = {}) {
   if (foto) return telegram(env, "sendPhoto", { chat_id: chat, photo: foto, caption: texto, caption_entities: entidades, ...extra });
   if (video) return telegram(env, "sendVideo", { chat_id: chat, video, caption: texto, caption_entities: entidades, ...extra });
-  return telegram(env, "sendMessage", { chat_id: chat, text: texto, entities: entidades, ...extra });
+  return telegram(env, "sendMessage", { chat_id: chat, text: texto, entities: entidades, link_preview_options: { is_disabled: !/https?:/.test(texto) }, ...extra });
 }
 
 function editar(env, chat, id, { texto, entidades }, { foto, video }, botones) {

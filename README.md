@@ -1,6 +1,6 @@
 # Bot de Telegram de BullTrade
 
-Contesta los mensajes privados de tu cuenta, publica en tu canal y pasa las señales de TradingView.
+Contesta los mensajes privados de tu cuenta, publica en tu canal, programa mensajes y pasa las señales de TradingView.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/esparzaandres915-lgtm/Grupo-Trading)
 
@@ -16,3 +16,7 @@ Nunca escribas el token ni la clave en este repositorio, porque es público.
 ## Cambiar precios, respuestas o mensajes
 
 Están al comienzo de `src/index.js`, en "LO QUE CONTESTA EL BOT" y "LO QUE PUBLICA SOLO".
+
+Las imágenes que acompañan los mensajes están en `imagenes/`. Para cambiar una, sube otra con el mismo nombre.
+
+Los precios vienen de [xaus.com](https://xaus.com/api). Las fechas de noticias son de 2027 y salen de los calendarios oficiales de BLS, BEA, la Reserva Federal y el Banco Central Europeo.
