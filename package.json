@@ -1,0 +1,29 @@
+{
+  "name": "bot-bulltrade",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bot de Telegram de BullTrade: contesta mensajes, publica en el canal y pasa señales.",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "BOT_TOKEN": {
+        "description": "El token que te dio @BotFather al crear el bot."
+      },
+      "CLAVE": {
+        "description": "Una contraseña que inventas tú: 20 o más letras y números, sin espacios ni símbolos. Guárdala, la usarás después."
+      },
+      "DATOS": {
+        "description": "Donde el bot guarda tu número, tu canal, la guía y las conversaciones recientes."
+      },
+      "AI": {
+        "description": "La inteligencia artificial de Cloudflare que redacta los mensajes."
+      }
+    }
+  }
+}
