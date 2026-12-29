@@ -412,25 +412,19 @@ export default {
       return new Response("ok");
     }
 
+    if (url.pathname === "/") return paginaInicio();
+    if (url.pathname === "/activar") {
+      const escrita = peticion.method === "POST" ? (await peticion.formData()).get("clave") : url.searchParams.get("clave");
+      if (!mismaClave(escrita, env)) return paginaInicio("Esa clave no es igual a la que guardaste en Cloudflare. Cópiala y pégala otra vez.");
+      return activar(url.origin, env);
+    }
+
     if (url.searchParams.get("clave") !== env.CLAVE) return prohibido();
 
     if (url.pathname === "/senal" && peticion.method === "POST") {
       const cuerpo = await peticion.text();
       ctx.waitUntil(publicarSenal(cuerpo, env));
       return new Response("ok");
-    }
-
-    if (url.pathname === "/activar") {
-      try {
-        await telegram(env, "setWebhook", {
-          url: url.origin + "/telegram",
-          secret_token: env.CLAVE,
-          allowed_updates: ["message", "callback_query", "business_connection", "business_message"],
-        });
-        return new Response("Listo. Abre tu bot en Telegram y escríbele: /start y tu CLAVE, separados por un espacio.");
-      } catch (error) {
-        return new Response("No se pudo activar. Revisa BOT_TOKEN. Detalle: " + error.message, { status: 502 });
-      }
     }
 
     return new Response("No existe esa dirección.", { status: 404 });
@@ -442,6 +436,52 @@ export default {
 };
 
 const prohibido = () => new Response("Clave incorrecta.", { status: 403 });
+
+// ---------- Encendido ----------
+
+// El teclado del celular suele agregar espacios o mayúsculas, y eso no debe impedir encender el bot.
+const mismaClave = (escrita, env) => String(escrita || "").trim().toLowerCase() === env.CLAVE.toLowerCase();
+
+// Código para el enlace que reconoce al dueño. Sale de la clave, así la clave no pasa por Telegram.
+async function codigoDueno(env) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("dueno:" + env.CLAVE + ":" + env.BOT_TOKEN));
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 40);
+}
+
+const limpiarHtml = (texto) => String(texto).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function pagina(contenido, status = 200) {
+  const html = `<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bot de BullTrade</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:460px;margin:40px auto;padding:0 20px;background:#F3F1E7;color:#0E3B2E}input,button,.boton{box-sizing:border-box;display:block;width:100%;font:inherit;padding:14px;margin:12px 0;border-radius:10px;border:2px solid #0E3B2E;text-align:center}button,.boton{background:#0E3B2E;color:#fff;font-weight:700;text-decoration:none;cursor:pointer}.error{background:#FBE3E0;color:#8A1C10;padding:12px;border-radius:10px}</style>${contenido}</html>`;
+  return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+}
+
+function paginaInicio(error) {
+  return pagina(
+    `<h1>Encender el bot</h1>${error ? `<p class="error">${error}</p>` : ""}<p>Pega la CLAVE que guardaste en Cloudflare.</p>
+<form method="post" action="/activar"><input name="clave" aria-label="Clave" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><button>Encender</button></form>`,
+    error ? 403 : 200,
+  );
+}
+
+async function activar(origen, env) {
+  try {
+    const bot = await telegram(env, "getMe", {});
+    await telegram(env, "setWebhook", {
+      url: origen + "/telegram",
+      secret_token: env.CLAVE,
+      allowed_updates: ["message", "callback_query", "business_connection", "business_message"],
+    });
+    const estado = await telegram(env, "getWebhookInfo", {});
+    if (estado.url !== origen + "/telegram") throw new Error("Telegram no guardó la dirección del bot.");
+    const enlace = `https://t.me/${bot.username}?start=${await codigoDueno(env)}`;
+    return pagina(`<h1>✅ Bot encendido</h1><p>Falta un toque: abre <b>@${limpiarHtml(bot.username)}</b> con este botón y, en Telegram, toca <b>Iniciar</b>. Así el bot sabe que eres el dueño.</p>
+<a class="boton" href="${limpiarHtml(enlace)}">Abrir mi bot en Telegram</a><p>No compartas este enlace con nadie.</p>`);
+  } catch (error) {
+    const token = /Unauthorized|Not Found/.test(error.message) ? " El BOT_TOKEN no es correcto: cópialo otra vez de @BotFather y cámbialo en Cloudflare." : " Espera un minuto e inténtalo otra vez.";
+    return pagina(`<h1>No se pudo encender</h1><p class="error">${limpiarHtml(error.message)}</p><p>${token}</p><a class="boton" href="/">Volver</a>`, 502);
+  }
+}
 
 // ---------- Mensajes privados ----------
 
@@ -456,16 +496,17 @@ async function atender(aviso, env) {
   try {
     if (aviso.message) {
       const { orden, texto } = leerOrden(mensaje);
-      if (orden === "start" && texto === env.CLAVE) {
+      const clave = orden === "start" ? texto : (mensaje.text || "").trim();
+      if (mismaClave(clave, env) || (orden === "start" && clave === (await codigoDueno(env)))) {
         await env.DATOS.put("dueno", String(autor.id));
         await telegram(env, "deleteMessage", { chat_id: mensaje.chat.id, message_id: mensaje.message_id }).catch(() => {});
-        await telegram(env, "sendMessage", { chat_id: mensaje.chat.id, text: "✅ Ya te reconozco como dueño y borré el mensaje con tu clave.\n\n" + (await faltantes(env)) });
+        await telegram(env, "sendMessage", { chat_id: mensaje.chat.id, text: "✅ Ya te reconozco como dueño.\n\n" + (await faltantes(env)) });
         return;
       }
     }
     const dueno = await env.DATOS.get("dueno");
     if (!dueno) {
-      await responder(env, mensaje, "Para empezar, escríbeme /start y tu CLAVE, separados por un espacio.");
+      await responder(env, mensaje, "Todavía no sé si eres el dueño. Mándame aquí solo tu CLAVE, la misma que guardaste en Cloudflare.");
       return;
     }
     if (String(autor.id) !== dueno) return; // Solo obedece al dueño
@@ -960,7 +1001,7 @@ function formatoSenal(texto) {
 
 // ---------- Telegram ----------
 
-async function telegram(env, metodo, datos) {
+async function telegram(env, metodo, datos, intentos = 3) {
   let respuesta;
   try {
     respuesta = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${metodo}`, {
@@ -972,8 +1013,15 @@ async function telegram(env, metodo, datos) {
     throw new Error("No hubo conexión con Telegram."); // Sin el detalle, que podría mostrar el token
   }
   const resultado = await respuesta.json();
-  if (!resultado.ok) throw new Error("Telegram respondió: " + resultado.description);
-  return resultado.result;
+  if (resultado.ok) return resultado.result;
+
+  // Telegram pide esperar cuando recibe varias peticiones seguidas. Si es poco, se espera y se repite.
+  const espera = resultado.parameters?.retry_after;
+  if (espera <= 5 && intentos > 1) {
+    await new Promise((seguir) => setTimeout(seguir, espera * 1000 + 300));
+    return telegram(env, metodo, datos, intentos - 1);
+  }
+  throw new Error("Telegram respondió: " + resultado.description);
 }
 
 function enviar(env, chat, { texto, entidades = [], foto, video }, extra = {}) {
