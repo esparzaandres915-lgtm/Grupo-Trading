@@ -151,38 +151,38 @@ const SALUDOS = {
 // Plan que acompaña el saludo de cada día.
 const PLANES = {
   lunes: `🗺 **Plan para hoy**
-• Mira el gráfico semanal antes que cualquier otro.
-• Marca dos zonas arriba y dos abajo, no más.
-• Escribe cuánto es lo máximo que aceptas perder esta semana.
-• Si a primera hora no hay nada claro, espera. El lunes suele servir para observar.
+✅ Mira el gráfico semanal antes que cualquier otro.
+✅ Marca dos zonas arriba y dos abajo, no más.
+✅ Escribe cuánto es lo máximo que aceptas perder esta semana.
+✅ Si a primera hora no hay nada claro, espera. El lunes suele servir para observar.
 
 💭 ¿Qué mercado vas a seguir esta semana?`,
   martes: `🗺 **Plan para hoy**
-• Revisa si las zonas que marcaste ayer siguen teniendo sentido.
-• Elige un solo mercado y míralo con calma.
-• Calcula el tamaño de la operación antes de entrar, no después.
-• Anota la razón de cada entrada en una frase.
+✅ Revisa si las zonas que marcaste ayer siguen teniendo sentido.
+✅ Elige un solo mercado y míralo con calma.
+✅ Calcula el tamaño de la operación antes de entrar, no después.
+✅ Anota la razón de cada entrada en una frase.
 
 💭 ¿Cuál es la regla que más te cuesta cumplir?`,
   miercoles: `🗺 **Plan para hoy**
-• Cuenta cuántas operaciones llevas esta semana y cuántas estaban en tu plan.
-• Si ya llegaste a tu límite de pérdida, dedica el día a estudiar.
-• Revisa si tienes varias operaciones que dependen de lo mismo, como el dólar.
-• Haz una pausa a mitad del día, lejos de la pantalla.
+✅ Cuenta cuántas operaciones llevas esta semana y cuántas estaban en tu plan.
+✅ Si ya llegaste a tu límite de pérdida, dedica el día a estudiar.
+✅ Revisa si tienes varias operaciones que dependen de lo mismo, como el dólar.
+✅ Haz una pausa a mitad del día, lejos de la pantalla.
 
 💭 Del 1 al 10, ¿cuánto has respetado tu plan?`,
   jueves: `🗺 **Plan para hoy**
-• Confirma a qué hora salen las noticias importantes.
-• Decide desde ya si vas a estar dentro o fuera en ese momento.
-• Revisa que cada operación abierta tenga su stop puesto.
-• No muevas el stop para darle más espacio a una idea que ya falló.
+✅ Confirma a qué hora salen las noticias importantes.
+✅ Decide desde ya si vas a estar dentro o fuera en ese momento.
+✅ Revisa que cada operación abierta tenga su stop puesto.
+✅ No muevas el stop para darle más espacio a una idea que ya falló.
 
 💭 ¿Qué has aprendido esta semana?`,
   viernes: `🗺 **Plan para hoy**
-• Decide qué vas a hacer con lo que tengas abierto antes del cierre.
-• Evita empezar ideas nuevas a última hora.
-• Lee tu diario de la semana y subraya un acierto y un error.
-• Pon por escrito una sola cosa para mejorar el lunes.
+✅ Decide qué vas a hacer con lo que tengas abierto antes del cierre.
+✅ Evita empezar ideas nuevas a última hora.
+✅ Lee tu diario de la semana y subraya un acierto y un error.
+✅ Pon por escrito una sola cosa para mejorar el lunes.
 
 💭 ¿Con qué te quedas de esta semana?`,
 };
@@ -228,9 +228,9 @@ El cuerpo muestra la distancia entre apertura y cierre. Las mechas muestran los 
 
 Una sola vela dice poco. Mírala siempre junto a las que tiene al lado.
 
-**Mírala así.** Una vela con cuerpo grande y casi sin mechas muestra que un lado mandó casi todo el tiempo. Una con cuerpo pequeño y mechas largas muestra pelea: el precio fue y volvió, y nadie ganó con claridad.
+👀 **Mírala así.** Una vela con cuerpo grande y casi sin mechas muestra que un lado mandó casi todo el tiempo. Una con cuerpo pequeño y mechas largas muestra pelea: el precio fue y volvió, y nadie ganó con claridad.
 
-**El error común.** Memorizar decenas de nombres de velas y entrar cada vez que aparece una. El mismo dibujo significa cosas distintas en una zona importante que en la mitad de la nada.
+❌ **El error común.** Memorizar decenas de nombres de velas y entrar cada vez que aparece una. El mismo dibujo significa cosas distintas en una zona importante que en la mitad de la nada.
 
 📝 **Practica hoy**
 • Abre un gráfico diario y elige tres velas grandes.
@@ -244,9 +244,9 @@ Ten en cuenta que en movimientos muy rápidos puede cerrarse a un precio peor de
 
 ¿Tú lo pones antes o después de entrar?
 
-**Un ejemplo.** Compras en 100 y decides que, si el precio llega a 98, tu idea ya no tiene sentido. Ese 98 es tu stop. Antes de entrar ya sabes cuánto te cuesta equivocarte.
+💡 **Un ejemplo.** Compras en 100 y decides que, si el precio llega a 98, tu idea ya no tiene sentido. Ese 98 es tu stop. Antes de entrar ya sabes cuánto te cuesta equivocarte.
 
-**El error común.** Ponerlo según el dinero que quieres perder y no según el gráfico. Primero busca el precio que demuestra que te equivocaste. Después ajusta el tamaño para que esa distancia no te cueste más de lo que aceptas.
+❌ **El error común.** Ponerlo según el dinero que quieres perder y no según el gráfico. Primero busca el precio que demuestra que te equivocaste. Después ajusta el tamaño para que esa distancia no te cueste más de lo que aceptas.
 
 📝 **Practica hoy**
 • Toma una operación vieja y busca dónde quedaba invalidada la idea.
@@ -260,9 +260,9 @@ Ejemplo: con una cuenta de 500 USD, el 1% son 5 USD. Eso es lo máximo que perde
 
 Así, una mala racha duele, pero no te saca del juego.
 
-**Cómo se calcula el tamaño.** Divide lo que aceptas perder entre la distancia a tu stop. Si aceptas perder 5 USD y tu stop está a 2 USD por unidad, puedes operar 2,5 unidades. Si el stop está más lejos, operas menos. El riesgo sigue siendo el mismo.
+🧮 **Cómo se calcula el tamaño.** Divide lo que aceptas perder entre la distancia a tu stop. Si aceptas perder 5 USD y tu stop está a 2 USD por unidad, puedes operar 2,5 unidades. Si el stop está más lejos, operas menos. El riesgo sigue siendo el mismo.
 
-**El error común.** Usar siempre el mismo lote sin mirar el stop. Así, unas operaciones te cuestan el triple que otras y ni te enteras.
+❌ **El error común.** Usar siempre el mismo lote sin mirar el stop. Así, unas operaciones te cuestan el triple que otras y ni te enteras.
 
 📝 **Practica hoy**
 • Escribe cuál es tu 1% en dinero.
@@ -276,9 +276,9 @@ Con esa relación, y sin contar costos, te basta con acertar un poco más de una
 
 Por eso acertar mucho no lo es todo. También importa cuánto ganas y cuánto pierdes cada vez.
 
-**Haz la cuenta.** En diez operaciones con riesgo de 10 y objetivo de 20, si aciertas cuatro ganas 80 y pierdes 60. Quedas arriba aunque fallaste más de la mitad, antes de restar los costos.
+🧮 **Haz la cuenta.** En diez operaciones con riesgo de 10 y objetivo de 20, si aciertas cuatro ganas 80 y pierdes 60. Quedas arriba aunque fallaste más de la mitad, antes de restar los costos.
 
-**El error común.** Poner un objetivo lejísimos solo para que la relación se vea bonita. Si el precio casi nunca llega hasta allá, esa relación existe únicamente en el papel.
+❌ **El error común.** Poner un objetivo lejísimos solo para que la relación se vea bonita. Si el precio casi nunca llega hasta allá, esa relación existe únicamente en el papel.
 
 📝 **Practica hoy**
 • Anota la relación que planeaste en tus últimas diez operaciones.
@@ -290,11 +290,11 @@ Un soporte es una zona donde el precio ha frenado sus caídas. Una resistencia e
 
 Piensa en zonas, no en líneas exactas. Y recuerda que se rompen: ninguna aguanta para siempre.
 
-**Cómo encontrarlas.** Aléjate en el gráfico y busca los lugares donde el precio giró varias veces. Mientras más clara se vea la zona sin acercarte, más gente la está mirando.
+🔍 **Cómo encontrarlas.** Aléjate en el gráfico y busca los lugares donde el precio giró varias veces. Mientras más clara se vea la zona sin acercarte, más gente la está mirando.
 
-**El error común.** Llenar la pantalla de líneas. Si hay una zona cada pocos puntos, siempre vas a encontrar una excusa para entrar.
+❌ **El error común.** Llenar la pantalla de líneas. Si hay una zona cada pocos puntos, siempre vas a encontrar una excusa para entrar.
 
-**Para tener en cuenta.** Cuando una resistencia se rompe, a veces el precio vuelve y la usa como soporte. Pasa con frecuencia, pero no siempre.
+📌 **Para tener en cuenta.** Cuando una resistencia se rompe, a veces el precio vuelve y la usa como soporte. Pasa con frecuencia, pero no siempre.
 
 📝 **Practica hoy**
 • En el gráfico diario, deja solo las dos zonas más claras arriba y las dos más claras abajo.
@@ -307,11 +307,11 @@ Si no ves ninguna de las dos cosas, probablemente el mercado está en rango.
 
 Antes de buscar una entrada, pregúntate en cuál de los tres casos estás.
 
-**Por qué importa.** La misma entrada cambia mucho según el contexto. Comprar un retroceso en una subida ordenada no es igual que comprarlo en una caída.
+⭐ **Por qué importa.** La misma entrada cambia mucho según el contexto. Comprar un retroceso en una subida ordenada no es igual que comprarlo en una caída.
 
-**El error común.** Decidir la tendencia mirando las últimas cinco velas. Primero mira una temporalidad más grande y después baja.
+❌ **El error común.** Decidir la tendencia mirando las últimas cinco velas. Primero mira una temporalidad más grande y después baja.
 
-**Cuándo dudar.** Si el último máximo ya no superó al anterior, la subida perdió fuerza. No significa que se vaya a dar la vuelta, pero sí que conviene mirar con más cuidado.
+🤔 **Cuándo dudar.** Si el último máximo ya no superó al anterior, la subida perdió fuerza. No significa que se vaya a dar la vuelta, pero sí que conviene mirar con más cuidado.
 
 📝 **Practica hoy**
 • Marca los tres últimos máximos y los tres últimos mínimos del oro en el gráfico diario.
@@ -322,9 +322,9 @@ Te permite mover más dinero del que tienes. Con apalancamiento 1:10, un movimie
 
 Funciona igual a favor y en contra. No aumenta tus probabilidades de acertar, solo el tamaño del resultado.
 
-**Un ejemplo.** Con 100 USD y apalancamiento 1:50 puedes mover 5.000 USD. Si el precio va en tu contra un 2%, la pérdida es de 100 USD: toda tu cuenta. Y un 2% puede moverse en un solo día.
+💡 **Un ejemplo.** Con 100 USD y apalancamiento 1:50 puedes mover 5.000 USD. Si el precio va en tu contra un 2%, la pérdida es de 100 USD: toda tu cuenta. Y un 2% puede moverse en un solo día.
 
-**El error común.** Creer que el apalancamiento alto es una ventaja que regala el bróker. Lo que manda es el tamaño de tu posición. Puedes tener 1:500 disponible y usar muy poco.
+❌ **El error común.** Creer que el apalancamiento alto es una ventaja que regala el bróker. Lo que manda es el tamaño de tu posición. Puedes tener 1:500 disponible y usar muy poco.
 
 📝 **Practica hoy**
 • Suma el valor total de tus posiciones abiertas.
@@ -338,11 +338,11 @@ Si haces muchas operaciones cortas, ese costo se acumula y puede comerse una est
 
 Anótalo en tus cuentas.
 
-**Un ejemplo.** Si el spread te cuesta 0,30 y buscas ganar 1, ya entregaste casi la tercera parte antes de empezar. Si buscas ganar 10, el mismo costo casi no se nota.
+💡 **Un ejemplo.** Si el spread te cuesta 0,30 y buscas ganar 1, ya entregaste casi la tercera parte antes de empezar. Si buscas ganar 10, el mismo costo casi no se nota.
 
-**Otros costos.** También existen la comisión, el deslizamiento cuando el precio salta y el cobro por dejar operaciones abiertas de un día para otro.
+🧾 **Otros costos.** También existen la comisión, el deslizamiento cuando el precio salta y el cobro por dejar operaciones abiertas de un día para otro.
 
-**El error común.** Probar una estrategia sin costos y sorprenderse cuando en real no funciona igual.
+❌ **El error común.** Probar una estrategia sin costos y sorprenderse cuando en real no funciona igual.
 
 📝 **Practica hoy**
 • Busca el spread de tu mercado favorito en una hora tranquila y en una activa.
@@ -355,14 +355,14 @@ Al cabo de unas semanas verás errores que se repiten. Lo que no se anota, se ol
 
 ¿Ya llevas el tuyo?
 
-**Qué escribir.** Con esto basta para empezar:
+✍️ **Qué escribir.** Con esto basta para empezar:
 • Fecha, mercado y dirección.
 • Entrada, stop y objetivo que planeaste.
 • Por qué entraste, en una frase.
 • Cómo salió y si respetaste el plan.
 • Cómo te sentías.
 
-**El error común.** Hacer una tabla con treinta columnas y abandonarla en tres días. Es mejor un diario sencillo que sí llenas.
+❌ **El error común.** Hacer una tabla con treinta columnas y abandonarla en tres días. Es mejor un diario sencillo que sí llenas.
 
 📝 **Practica hoy**
 • Abre una nota en el celular y registra tu última operación con esos cinco puntos.
@@ -373,11 +373,11 @@ La cuenta demo te deja practicar con dinero ficticio. Es el lugar para aprender 
 
 Eso sí, no enseña a manejar la emoción de perder dinero real. Cuando des el paso, empieza muy pequeño.
 
-**Cómo aprovecharla.** Úsala con el mismo capital y el mismo tamaño que tendrías en real. Si practicas con 100.000 y luego abres una cuenta de 200, lo que aprendiste sobre el riesgo no te sirve.
+🚀 **Cómo aprovecharla.** Úsala con el mismo capital y el mismo tamaño que tendrías en real. Si practicas con 100.000 y luego abres una cuenta de 200, lo que aprendiste sobre el riesgo no te sirve.
 
-**El error común.** Tratarla como un juego: entrar sin stop, doblar el tamaño y reiniciarla cuando se acaba. Así solo entrenas malos hábitos.
+❌ **El error común.** Tratarla como un juego: entrar sin stop, doblar el tamaño y reiniciarla cuando se acaba. Así solo entrenas malos hábitos.
 
-**¿Cuándo pasar a real?** Cuando lleves un buen número de operaciones siguiendo tus reglas, no cuando tengas una semana ganadora.
+🚦 **¿Cuándo pasar a real?** Cuando lleves un buen número de operaciones siguiendo tus reglas, no cuando tengas una semana ganadora.
 
 📝 **Practica hoy**
 • Ajusta el saldo de tu demo a una cifra realista.
@@ -390,9 +390,9 @@ Una forma ordenada de mirar: la temporalidad grande para saber el contexto y la 
 
 Las temporalidades muy cortas traen más ruido y más costos.
 
-**Un ejemplo de orden.** En el diario ves si el mercado sube, baja o va de lado. En 4 horas marcas las zonas. En 15 minutos esperas el momento. Son tres pasos, y siempre en la misma dirección: de grande a pequeño.
+🪜 **Un ejemplo de orden.** En el diario ves si el mercado sube, baja o va de lado. En 4 horas marcas las zonas. En 15 minutos esperas el momento. Son tres pasos, y siempre en la misma dirección: de grande a pequeño.
 
-**El error común.** Cambiar de temporalidad cuando la operación va mal. Entraste en 5 minutos y, como no funcionó, ahora "la ves" en 4 horas. Eso ya no es análisis, es no querer cerrar.
+❌ **El error común.** Cambiar de temporalidad cuando la operación va mal. Entraste en 5 minutos y, como no funcionó, ahora "la ves" en 4 horas. Eso ya no es análisis, es no querer cerrar.
 
 📝 **Practica hoy**
 • Elige dos temporalidades y quédate con ellas dos semanas.
@@ -403,11 +403,11 @@ Una media móvil es el promedio del precio en las últimas velas. Suaviza el rui
 
 Llega tarde por naturaleza, porque se calcula con precios que ya pasaron. No predice, solo resume.
 
-**Cómo se usa.** Si el precio está por encima de una media que sube, el contexto suele ser alcista. Si está por debajo de una que baja, bajista. Cuando la media va plana y el precio la cruza a cada rato, casi no dice nada.
+🛠 **Cómo se usa.** Si el precio está por encima de una media que sube, el contexto suele ser alcista. Si está por debajo de una que baja, bajista. Cuando la media va plana y el precio la cruza a cada rato, casi no dice nada.
 
-**El error común.** Tratarla como una pared. El precio no rebota en ella por obligación.
+❌ **El error común.** Tratarla como una pared. El precio no rebota en ella por obligación.
 
-**Cortas y largas.** Una de 20 velas reacciona rápido y se equivoca más. Una de 200 es más lenta y muestra el panorama grande.
+↔️ **Cortas y largas.** Una de 20 velas reacciona rápido y se equivoca más. Una de 200 es más lenta y muestra el panorama grande.
 
 📝 **Practica hoy**
 • Pon una media de 20 y una de 200 en el gráfico diario.
@@ -418,11 +418,11 @@ El RSI mide la fuerza de los movimientos recientes en una escala de 0 a 100. Por
 
 Sobrecompra no significa que vaya a caer ya. En tendencias fuertes puede quedarse arriba mucho tiempo.
 
-**Qué más mirar.** A veces el precio hace un máximo más alto y el RSI hace uno más bajo. Se llama divergencia y puede avisar que la subida pierde fuerza. También puede aparecer varias veces antes de que pase algo.
+🔎 **Qué más mirar.** A veces el precio hace un máximo más alto y el RSI hace uno más bajo. Se llama divergencia y puede avisar que la subida pierde fuerza. También puede aparecer varias veces antes de que pase algo.
 
-**El error común.** Vender solo porque marcó 70. En una subida fuerte, eso es ponerse delante de un tren.
+❌ **El error común.** Vender solo porque marcó 70. En una subida fuerte, eso es ponerse delante de un tren.
 
-**Para qué sirve.** Es una segunda opinión. Primero el contexto y las zonas, y después el indicador.
+🎯 **Para qué sirve.** Es una segunda opinión. Primero el contexto y las zonas, y después el indicador.
 
 📝 **Practica hoy**
 • Busca tres momentos en que el RSI pasó de 70.
@@ -434,11 +434,11 @@ El precio cruza una zona importante, muchos entran y enseguida se devuelve.
 
 No hay forma de evitarlas todas. Esperar el cierre de la vela y usar siempre stop ayuda a que no salgan tan caras.
 
-**Por qué pasa.** Alrededor de las zonas conocidas se juntan muchas órdenes. El precio las toca, se llenan, y si no llega más gente a empujar, se regresa.
+🧐 **Por qué pasa.** Alrededor de las zonas conocidas se juntan muchas órdenes. El precio las toca, se llenan, y si no llega más gente a empujar, se regresa.
 
-**Dos formas de tomarlo.** Unos entran apenas se rompe y aceptan más señales falsas. Otros esperan el cierre o el regreso a la zona, y aceptan perderse algunos movimientos. Ninguna es gratis.
+🔀 **Dos formas de tomarlo.** Unos entran apenas se rompe y aceptan más señales falsas. Otros esperan el cierre o el regreso a la zona, y aceptan perderse algunos movimientos. Ninguna es gratis.
 
-**El error común.** Entrar en la ruptura, quedar atrapado y abrir la contraria con rabia.
+❌ **El error común.** Entrar en la ruptura, quedar atrapado y abrir la contraria con rabia.
 
 📝 **Practica hoy**
 • Busca cinco rupturas en el gráfico de 1 hora.
@@ -449,12 +449,12 @@ Es cuánto baja tu cuenta desde su punto más alto.
 
 Si pierdes el 50%, necesitas ganar el 100% para volver a donde estabas. Por eso proteger el capital va primero.
 
-**Mira cómo crece el problema.**
+📉 **Mira cómo crece el problema.**
 • Si pierdes 10%, necesitas ganar cerca de 11%.
 • Si pierdes 25%, necesitas ganar cerca de 33%.
 • Si pierdes 50%, necesitas ganar 100%.
 
-**El error común.** Fijarse solo en cuánto gana una estrategia. Pregunta también cuál fue su peor caída y cuánto duró. Muchas personas abandonan justo en ese punto.
+❌ **El error común.** Fijarse solo en cuánto gana una estrategia. Pregunta también cuál fue su peor caída y cuánto duró. Muchas personas abandonan justo en ese punto.
 
 📝 **Practica hoy**
 • Busca el punto más alto de tu cuenta y el más bajo que vino después.
@@ -466,11 +466,11 @@ Es cuánto se mueve el precio. Más volatilidad significa movimientos más grand
 
 Si el mercado se mueve el doble y tú usas el mismo tamaño, estás arriesgando más. Ajusta el tamaño, no solo el stop.
 
-**Cómo medirla.** El ATR muestra cuánto se ha movido el precio en promedio en las últimas velas. Si el ATR diario del oro es de 40 USD, un stop de 5 USD puede saltar por puro ruido.
+📐 **Cómo medirla.** El ATR muestra cuánto se ha movido el precio en promedio en las últimas velas. Si el ATR diario del oro es de 40 USD, un stop de 5 USD puede saltar por puro ruido.
 
-**El error común.** Creer que más movimiento es más oportunidad. También es más costo, más deslizamiento y más nervios.
+❌ **El error común.** Creer que más movimiento es más oportunidad. También es más costo, más deslizamiento y más nervios.
 
-**Qué suele cambiarla.** Los datos económicos, la apertura de sesiones importantes y las noticias inesperadas.
+⚡ **Qué suele cambiarla.** Los datos económicos, la apertura de sesiones importantes y las noticias inesperadas.
 
 📝 **Practica hoy**
 • Pon el ATR de 14 en tu mercado.
@@ -482,15 +482,15 @@ Desconfía si te prometen ganancias fijas, si te presionan para depositar hoy o 
 
 Nadie serio te pide tus claves ni acceso a tu cuenta. Ante la duda, no envíes nada.
 
-**Otras señales de alerta**
+🚨 **Otras señales de alerta**
 • Te escriben ellos primero, con una foto muy bonita y mucha confianza.
 • Muestran ganancias todos los días y nunca una pérdida.
 • Te piden instalar un programa para "ayudarte" desde tu pantalla.
 • Para retirar tu dinero, primero tienes que pagar un impuesto o una comisión.
 
-**Cómo revisar.** Busca el nombre de la empresa en la página del regulador de tu país o del país donde dice estar. Escribe tú la dirección, no uses el enlace que te mandaron.
+🔍 **Cómo revisar.** Busca el nombre de la empresa en la página del regulador de tu país o del país donde dice estar. Escribe tú la dirección, no uses el enlace que te mandaron.
 
-**Si ya enviaste dinero.** No mandes más. Guarda las conversaciones y los comprobantes, avisa a tu banco y denuncia.
+🆘 **Si ya enviaste dinero.** No mandes más. Guarda las conversaciones y los comprobantes, avisa a tu banco y denuncia.
 
 📝 **Compártelo** con alguien de tu familia que esté empezando.`,
     `🗺 **Tu plan en cuatro preguntas**
@@ -502,7 +502,7 @@ Nadie serio te pide tus claves ni acceso a tu cuenta. Ante la duda, no envíes n
 
 Si no puedes responder las cuatro antes de entrar, todavía no tienes una operación.
 
-**Un ejemplo de respuestas**
+💡 **Un ejemplo de respuestas**
 • Entro si el precio vuelve a mi zona y la vela cierra a favor.
 • Me equivoqué si cierra por debajo de la zona.
 • Tomo ganancias en el máximo anterior.
@@ -510,7 +510,7 @@ Si no puedes responder las cuatro antes de entrar, todavía no tienes una operac
 
 Cabe en una nota del celular. Si tu plan ocupa diez páginas, no lo vas a usar cuando el precio se mueva rápido.
 
-**El error común.** Escribir el plan y cambiarlo en plena operación. Los cambios se hacen con el mercado cerrado.
+❌ **El error común.** Escribir el plan y cambiarlo en plena operación. Los cambios se hacen con el mercado cerrado.
 
 📝 **Practica hoy**
 • Responde las cuatro preguntas para tu próxima operación.
@@ -521,11 +521,11 @@ Algunos mercados suelen moverse juntos. Si compras tres pares que dependen del d
 
 Revisa tu riesgo total, no solo el de cada operación. Y recuerda que las correlaciones cambian.
 
-**Un ejemplo.** Compras euro/dólar, compras libra/dólar y vendes dólar/yen. Parecen tres ideas distintas, pero las tres dicen lo mismo: que el dólar baja. Si sube, pierdes en las tres a la vez.
+💡 **Un ejemplo.** Compras euro/dólar, compras libra/dólar y vendes dólar/yen. Parecen tres ideas distintas, pero las tres dicen lo mismo: que el dólar baja. Si sube, pierdes en las tres a la vez.
 
-**El error común.** Arriesgar 1% en cada una y creer que tu riesgo es 1%. En la práctica puede acercarse al 3%.
+❌ **El error común.** Arriesgar 1% en cada una y creer que tu riesgo es 1%. En la práctica puede acercarse al 3%.
 
-**Qué puedes hacer.** Elegir la que se ve más clara, o repartir el riesgo entre todas.
+✅ **Qué puedes hacer.** Elegir la que se ve más clara, o repartir el riesgo entre todas.
 
 📝 **Practica hoy**
 • Haz una lista de tus operaciones abiertas.
@@ -537,11 +537,11 @@ Una estrategia se prueba con muchas operaciones, no con las tres mejores.
 
 Incluye los costos, anota también las pérdidas y guarda un periodo que no hayas usado para ajustar las reglas. Aun así, el pasado no garantiza el futuro.
 
-**Cómo empezar.** Escribe reglas tan claras que otra persona pueda seguirlas sin preguntarte nada. Después recorre el gráfico hacia atrás y anota todas las señales, también las que no te gustan.
+🚀 **Cómo empezar.** Escribe reglas tan claras que otra persona pueda seguirlas sin preguntarte nada. Después recorre el gráfico hacia atrás y anota todas las señales, también las que no te gustan.
 
-**El error común.** Cambiar un detalle cada vez que aparece una pérdida. Al final la estrategia queda perfecta para el pasado y no sirve para lo que viene.
+❌ **El error común.** Cambiar un detalle cada vez que aparece una pérdida. Al final la estrategia queda perfecta para el pasado y no sirve para lo que viene.
 
-**Qué mirar al final.** El resultado promedio por operación, la peor racha y cuántas operaciones tienes. Con veinte casi todo puede ser suerte.
+🏁 **Qué mirar al final.** El resultado promedio por operación, la peor racha y cuántas operaciones tienes. Con veinte casi todo puede ser suerte.
 
 📝 **Practica hoy**
 • Escribe una regla de entrada y una de salida.
@@ -556,11 +556,11 @@ Muchas veces pesa más la sorpresa que la decisión en sí.
 
 Revisa en un calendario económico si hay reunión esta semana.
 
-**Piénsalo así.** Si guardar dinero en dólares paga más interés, más gente quiere dólares. El oro no paga intereses, así que en ese momento puede verse menos atractivo. Con las bolsas pasa algo parecido: pedir prestado cuesta más y las empresas lo sienten.
+💡 **Piénsalo así.** Si guardar dinero en dólares paga más interés, más gente quiere dólares. El oro no paga intereses, así que en ese momento puede verse menos atractivo. Con las bolsas pasa algo parecido: pedir prestado cuesta más y las empresas lo sienten.
 
-**Por qué a veces pasa lo contrario.** El mercado se adelanta. Si todos esperaban la subida, el movimiento ya ocurrió antes del anuncio. Lo que mueve el precio ese día es el tono del comunicado y las pistas sobre lo que viene.
+🔄 **Por qué a veces pasa lo contrario.** El mercado se adelanta. Si todos esperaban la subida, el movimiento ya ocurrió antes del anuncio. Lo que mueve el precio ese día es el tono del comunicado y las pistas sobre lo que viene.
 
-**Qué mirar**
+👀 **Qué mirar**
 • La decisión y si coincide con lo esperado.
 • El comunicado y la rueda de prensa.
 • La reacción del dólar en la primera hora, que puede cambiar de dirección.
@@ -574,13 +574,13 @@ Suele tener viento en contra cuando el dólar y las tasas reales suben, aunque n
 
 Conocer las causas no dice hacia dónde irá mañana.
 
-**Los que más pesan**
+🏋️ **Los que más pesan**
 • **El dólar.** El oro se cotiza en dólares. Si el dólar sube, para el resto del mundo se vuelve más caro.
 • **Las tasas reales.** Son las tasas menos la inflación. Cuando suben, tener oro cuesta más, porque no paga intereses.
 • **Los bancos centrales.** Compran para sus reservas y pueden sostener la demanda durante años.
 • **El miedo.** En momentos de tensión, muchos lo buscan como refugio.
 
-**El error común.** Quedarse con una sola causa. Hay días en que el dólar y el oro suben juntos, porque el miedo empuja a los dos.
+❌ **El error común.** Quedarse con una sola causa. Hay días en que el dólar y el oro suben juntos, porque el miedo empuja a los dos.
 
 📝 **Para esta semana:** pon el oro y el índice del dólar uno al lado del otro. Mira cuántos días se movieron al revés y cuántos no.`,
     `👷 **El dato de empleo de Estados Unidos**
@@ -591,11 +591,11 @@ En esos minutos el precio puede saltar en las dos direcciones y el spread se amp
 
 Confirma la fecha en un calendario económico.
 
-**Qué trae el informe.** No es un solo número. Se publica cuántos empleos se crearon, la tasa de desempleo y cuánto subieron los salarios. A veces uno sale fuerte y otro débil, y por eso el precio va y vuelve.
+📄 **Qué trae el informe.** No es un solo número. Se publica cuántos empleos se crearon, la tasa de desempleo y cuánto subieron los salarios. A veces uno sale fuerte y otro débil, y por eso el precio va y vuelve.
 
-**Por qué importa tanto.** Un empleo muy fuerte puede hacer pensar que las tasas seguirán altas. Uno débil, que podrían bajar. Eso mueve el dólar, y con él el oro y los índices.
+⭐ **Por qué importa tanto.** Un empleo muy fuerte puede hacer pensar que las tasas seguirán altas. Uno débil, que podrían bajar. Eso mueve el dólar, y con él el oro y los índices.
 
-**El error común.** Entrar en el primer segundo. El primer movimiento muchas veces se devuelve, y en ese momento tu stop puede ejecutarse lejos de donde lo pusiste.
+❌ **El error común.** Entrar en el primer segundo. El primer movimiento muchas veces se devuelve, y en ese momento tu stop puede ejecutarse lejos de donde lo pusiste.
 
 📝 **Para el próximo dato:** no operes. Solo mira el gráfico de 1 minuto durante media hora y anota lo que hizo. Vas a aprender más que con una operación apurada.`,
     `🛒 **La inflación, explicada fácil**
@@ -604,11 +604,11 @@ El IPC mide cuánto cambian los precios de lo que compra la gente. Si sale disti
 
 Por eso un dato de precios termina moviendo el dólar, el oro y las criptomonedas.
 
-**Dos números que vas a ver.** El IPC general incluye todo. El subyacente quita alimentos y energía, que saltan mucho de un mes a otro. Los bancos centrales suelen mirar con cuidado el segundo.
+🔢 **Dos números que vas a ver.** El IPC general incluye todo. El subyacente quita alimentos y energía, que saltan mucho de un mes a otro. Los bancos centrales suelen mirar con cuidado el segundo.
 
-**Cómo leerlo.** Lo que importa es la diferencia con lo esperado. Una inflación alta que ya todos esperaban puede no mover nada. Una sorpresa pequeña puede mover mucho.
+📖 **Cómo leerlo.** Lo que importa es la diferencia con lo esperado. Una inflación alta que ya todos esperaban puede no mover nada. Una sorpresa pequeña puede mover mucho.
 
-**La cadena, paso a paso**
+⛓ **La cadena, paso a paso**
 • Sale más alta de lo esperado.
 • El mercado piensa que las tasas tardarán más en bajar.
 • El dólar suele fortalecerse.
@@ -623,14 +623,14 @@ Las divisas y el oro se negocian casi todo el día entre semana, pero no siempre
 
 Suele haber más movimiento cuando Londres y Nueva York están abiertas a la vez. En las horas tranquilas, el costo pesa más.
 
-**Cómo se reparte el día, más o menos**
+🌍 **Cómo se reparte el día, más o menos**
 • **Asia:** suele ser la parte más tranquila para el oro y el euro.
 • **Londres:** llega más volumen y muchas veces se marca la dirección de la mañana.
 • **Nueva York:** salen los datos de Estados Unidos y abren sus bolsas.
 
 En hora de Colombia, Londres abre de madrugada y Nueva York en la mañana. Las horas exactas cambian con el horario de verano de cada país.
 
-**El error común.** Usar la misma estrategia a cualquier hora. Una que busca rupturas puede sufrir en una sesión dormida.
+❌ **El error común.** Usar la misma estrategia a cualquier hora. Una que busca rupturas puede sufrir en una sesión dormida.
 
 📝 **Para esta semana:** anota a qué hora hiciste cada operación. Al final mira si tus mejores resultados se juntan en un horario.`,
     `₿ **Bitcoin no descansa**
@@ -639,15 +639,15 @@ Se negocia todos los días, a toda hora. Eso incluye fines de semana, cuando sue
 
 Que el mercado esté abierto no significa que tengas que operar.
 
-**Qué lo mueve**
+⚙️ **Qué lo mueve**
 • Las tasas de interés y el dólar, igual que a otros activos.
 • El dinero que entra y sale de los fondos que lo compran.
 • Las noticias de regulación.
 • Las liquidaciones, cuando muchas posiciones apalancadas se cierran a la fuerza.
 
-**Por qué salta tanto.** Hay mucha gente operando con apalancamiento. Cuando el precio cae un poco, unos cierran obligados, eso lo empuja más y otros caen detrás.
+🎢 **Por qué salta tanto.** Hay mucha gente operando con apalancamiento. Cuando el precio cae un poco, unos cierran obligados, eso lo empuja más y otros caen detrás.
 
-**El error común.** Usar en bitcoin el mismo tamaño que en el euro. Bitcoin suele moverse varias veces más en un día.
+❌ **El error común.** Usar en bitcoin el mismo tamaño que en el euro. Bitcoin suele moverse varias veces más en un día.
 
 📝 **Para este fin de semana:** compara el movimiento del sábado con el de un día entre semana. Piensa si tu stop aguantaría los dos.`,
     `💵 **¿Por qué todos miran el dólar?**
@@ -656,14 +656,14 @@ El oro, el petróleo y muchas materias primas se cotizan en dólares. Cuando el 
 
 El índice DXY compara el dólar con un grupo de monedas y es una forma rápida de ver su fuerza.
 
-**Cuándo suele fortalecerse**
+💪 **Cuándo suele fortalecerse**
 • Cuando se espera que sus tasas sean más altas que las de otros países.
 • Cuando hay miedo y el mundo busca refugio.
 • Cuando la economía de Estados Unidos va mejor que las demás.
 
-**Qué suele pasar con lo demás.** El euro tiene el mayor peso en el índice DXY, así que casi siempre se mueven al revés. El oro muchas veces también, pero con más excepciones.
+🔄 **Qué suele pasar con lo demás.** El euro tiene el mayor peso en el índice DXY, así que casi siempre se mueven al revés. El oro muchas veces también, pero con más excepciones.
 
-**Y en tu bolsillo.** Si cobras o pagas en dólares, este mercado te toca aunque nunca hagas una operación.
+👛 **Y en tu bolsillo.** Si cobras o pagas en dólares, este mercado te toca aunque nunca hagas una operación.
 
 📝 **Para esta semana:** antes de analizar el oro o el euro, mira primero el DXY. Pregúntate si va a favor o en contra de tu idea.`,
     `📅 **Antes de operar, mira el calendario**
@@ -672,15 +672,15 @@ Un calendario económico muestra a qué hora salen los datos importantes y qué 
 
 Dedícale dos minutos al empezar la semana. Saber que viene una noticia no te dice qué hará el precio, pero evita que te tome por sorpresa.
 
-**Cómo leerlo sin perderse**
+🧭 **Cómo leerlo sin perderse**
 • Filtra por importancia y deja solo los datos de impacto alto.
 • Mira la moneda: si operas euro/dólar, te importan los dos lados.
 • Revisa tres columnas: anterior, esperado y real.
 • Confirma que la hora esté en tu zona.
 
-**Qué hacer con eso.** Decide antes, con calma. Puedes no abrir nada nuevo cerca del dato, bajar el tamaño o cerrar una parte. Lo que no conviene es descubrir la noticia cuando la vela ya está volando.
+✅ **Qué hacer con eso.** Decide antes, con calma. Puedes no abrir nada nuevo cerca del dato, bajar el tamaño o cerrar una parte. Lo que no conviene es descubrir la noticia cuando la vela ya está volando.
 
-**El error común.** Mirar el calendario después de que el stop saltó.
+❌ **El error común.** Mirar el calendario después de que el stop saltó.
 
 📝 **Para esta semana:** anota los tres datos más importantes y ponles alarma en el celular quince minutos antes.`,
     `😨 **Cuando manda el miedo**
@@ -689,15 +689,15 @@ En momentos de tensión, muchos inversionistas venden lo que ven riesgoso y busc
 
 Las reacciones pueden ser bruscas y devolverse rápido. Reducir el tamaño o quedarse quieto también es una decisión.
 
-**Cómo se nota**
+👀 **Cómo se nota**
 • Las bolsas caen juntas, sin distinguir empresas buenas y malas.
 • El dólar y el yen pueden subir.
 • El oro puede subir, aunque a veces cae al comienzo porque muchos venden para conseguir efectivo.
 • Bitcoin suele moverse más como un activo de riesgo que como refugio.
 
-**El error común.** Creer que el refugio siempre funciona igual. Cada crisis trae su propio orden.
+❌ **El error común.** Creer que el refugio siempre funciona igual. Cada crisis trae su propio orden.
 
-**Qué puedes hacer.** Baja el tamaño, evita abrir muchas operaciones que dependan de lo mismo y acepta que habrá saltos que nadie vio venir.
+✅ **Qué puedes hacer.** Baja el tamaño, evita abrir muchas operaciones que dependan de lo mismo y acepta que habrá saltos que nadie vio venir.
 
 📝 **Para esta semana:** busca un día de caída fuerte en las bolsas y mira qué hicieron el oro, el dólar y bitcoin.`,
     `🛢 **El petróleo también cuenta**
@@ -706,15 +706,15 @@ Su precio influye en la inflación, en el transporte y en las monedas de los pa�
 
 Lo mueven la producción, la demanda mundial y los conflictos. Es otra pieza para entender el contexto.
 
-**Quién lo mueve**
+⚙️ **Quién lo mueve**
 • Los países productores, cuando deciden sacar más o menos.
 • Los inventarios de Estados Unidos, que se publican cada semana.
 • La economía mundial: si crece menos, se consume menos.
 • Los conflictos en zonas de producción o de transporte.
 
-**La conexión con lo demás.** Un petróleo más caro encarece el transporte y puede empujar la inflación. Eso cambia lo que se espera de las tasas, y de ahí llega hasta el dólar y el oro.
+🔗 **La conexión con lo demás.** Un petróleo más caro encarece el transporte y puede empujar la inflación. Eso cambia lo que se espera de las tasas, y de ahí llega hasta el dólar y el oro.
 
-**El error común.** Operarlo sin saber que reacciona con fuerza a titulares. Puede abrir con un salto grande después del fin de semana.
+❌ **El error común.** Operarlo sin saber que reacciona con fuerza a titulares. Puede abrir con un salto grande después del fin de semana.
 
 📝 **Para esta semana:** compara el petróleo con el dólar en tu país durante el último año y mira si se parecen.`,
   ],
@@ -1029,7 +1029,7 @@ Hoy basta con entender una cosa nueva.
 
 Las redes muestran el final de la película: el carro, el viaje, la cuenta en verde. No muestran los meses de práctica, las cuentas perdidas ni las noches de duda. Compararte con eso es compararte con algo que quizá ni existe.
 
-**Una forma más justa de medirte**
+📏 **Una forma más justa de medirte**
 • ¿Entiendes hoy algo que hace un mes no entendías?
 • ¿Respetas tu stop más veces que antes?
 • ¿Paras a tiempo cuando el día viene mal?
@@ -1045,7 +1045,7 @@ La paciencia no se ve en el gráfico, pero se nota en la cuenta.
 
 Nadie publica una captura que diga "hoy no hice nada y estuvo perfecto". Pero esos días cuentan. Cada operación que no tomaste por falta de razones es una pérdida que quizá te ahorraste y un hábito que se hizo más fuerte.
 
-**Lo que sí hiciste, aunque no se note**
+👏 **Lo que sí hiciste, aunque no se note**
 • Miraste el mercado con calma.
 • Reconociste que no era tu momento.
 • Cuidaste tu dinero y tu cabeza para cuando sí lo sea.
@@ -1061,7 +1061,7 @@ La pregunta útil no es "¿gané?", sino "¿respeté mis reglas?".
 
 Imagina una moneda cargada que cae a tu favor 6 de cada 10 veces. Aun con esa ventaja, vas a ver cuatro o cinco caídas seguidas en contra. En el trading pasa igual: una racha mala no prueba que lo estés haciendo mal.
 
-**Separa dos cosas**
+⚖️ **Separa dos cosas**
 • **Una buena pérdida:** seguiste el plan y el mercado hizo otra cosa.
 • **Una mala ganancia:** rompiste tus reglas y tuviste suerte.
 
@@ -1076,7 +1076,7 @@ Cierra la pantalla, toma agua y vuelve cuando estés tranquilo. El mercado abre 
 
 La revancha se disfraza bien. Te dice que esta sí es buena, que es solo una más, que con esta quedas a mano. Pero el mercado no te debe nada y no sabe cuánto perdiste.
 
-**Señales de que ya no estás pensando con calma**
+🚩 **Señales de que ya no estás pensando con calma**
 • Aprietas la mandíbula o respiras corto.
 • Subes el tamaño sin haberlo planeado.
 • Dejas de mirar tu lista de condiciones.
@@ -1093,7 +1093,7 @@ Elige un tema, míralo con calma y anota lo que entendiste. ¿Cuál es el tuyo e
 
 La mente necesita repetir para que algo se quede. Por eso un tema corto cada día funciona mejor que un maratón que olvidas el martes.
 
-**Un plan sencillo para la semana**
+🗓 **Un plan sencillo para la semana**
 • **Lunes:** repasa un concepto.
 • **Martes:** búscalo en el gráfico.
 • **Miércoles:** encuentra un ejemplo donde no funcionó.
@@ -1111,7 +1111,7 @@ Escoge tu peor operación de la semana y escribe qué harías distinto. Eso ya e
 
 Cometer un error una vez es aprender. Cometerlo diez veces es tener una costumbre. La diferencia está en detenerse a mirarlo sin insultarse y sin inventar excusas.
 
-**Tres preguntas que ayudan**
+❓ **Tres preguntas que ayudan**
 • ¿Qué sabía en ese momento, sin mirar lo que pasó después?
 • ¿Qué regla rompí, o qué regla me faltaba?
 • ¿Qué voy a hacer la próxima vez que me vea en la misma situación?
@@ -1127,7 +1127,7 @@ Cuando no dependes del resultado, piensas mejor.
 
 El dinero que necesitas pesa distinto. Con él, cada vela se siente como una amenaza, cierras tarde lo malo y temprano lo bueno. No es falta de carácter, es que estás pidiendo al mercado algo que no puede prometer.
 
-**Antes de poner dinero, revisa**
+🛡 **Antes de poner dinero, revisa**
 • Que tus gastos del mes estén cubiertos.
 • Que tengas algo guardado para emergencias.
 • Que perder esa cantidad no cambie tu vida ni la de tu familia.
@@ -1143,7 +1143,7 @@ Tú ya empezaste, y eso es más de lo que hace la mayoría.
 
 Cualquiera puede mostrar una semana buena. Lo difícil es sostener un proceso durante meses, con días aburridos, dudas y pérdidas pequeñas que nadie aplaude.
 
-**Lo que sí está en tus manos**
+🙌 **Lo que sí está en tus manos**
 • Estudiar un poco cada día.
 • Practicar en demo hasta que tus reglas salgan solas.
 • Arriesgar poco mientras aprendes.
@@ -1160,7 +1160,7 @@ Escríbenos a @BULLTRADSIGNALS y la vemos juntos.
 
 Las preguntas sencillas son las que más ayudan. ¿Qué es un lote? ¿Por qué mi stop saltó si el precio no llegó? ¿Qué significa estar en largo? Quedarse con la duda sale más caro que preguntar.
 
-**Cómo preguntar para que te ayuden mejor**
+💬 **Cómo preguntar para que te ayuden mejor**
 • Cuenta qué intentabas hacer.
 • Di qué esperabas y qué pasó.
 • Si es sobre una operación, muestra el gráfico con tu entrada y tu stop.
@@ -1176,7 +1176,7 @@ Descansa, comparte con los tuyos y vuelve el lunes con la mente limpia.
 
 Los mercados grandes cierran por una razón, y tú también puedes hacerlo. Mirar gráficos sin parar no te hace mejor. Muchas veces te deja viendo oportunidades donde no hay.
 
-**Ideas para desconectarte de verdad**
+🏖 **Ideas para desconectarte de verdad**
 • Cierra la plataforma y quita las alertas hasta mañana en la noche.
 • Mueve el cuerpo, aunque sean veinte minutos.
 • Come con alguien sin el celular en la mesa.
@@ -1210,7 +1210,8 @@ Recibes la idea del administrador y devuelves el mensaje final para publicarlo e
 Cómo escribir:
 - Español claro, cercano y profesional, con ortografía correcta. Trata a la comunidad de "tú".
 - Empieza con un título corto en negrita, así: **Título**. Luego párrafos breves.
-- Usa entre 1 y 4 emojis. Si haces una lista, usa "•", nunca números.
+- Usa bastantes emojis, entre 5 y 10: uno en el título, uno al empezar cada sección y otros donde ayuden. No pongas dos seguidos ni uno en cada frase.
+- Si haces una lista, empieza cada línea con "•" o con un emoji, nunca con números.
 - Entre 150 y 350 palabras, con párrafos separados. Si la idea es un aviso sencillo, sé más corto. Si te dicen que lleva foto o video, máximo 110 palabras.
 - Si la idea es un tema educativo, explica el concepto con información general bien establecida: qué es, por qué importa, un error común y algo para practicar.
 - No rellenes ni repitas ideas para alargar.
@@ -1241,7 +1242,9 @@ Mensajes que salen solos:
 /mensajes apagar o /mensajes encender.
 
 Señales:
-/senales privado: te llegan solo a ti. /senales canal: salen en el canal.
+/senal compra oro 100 sl 98 tp 101 102 103 104: armo la señal con tus precios, te la muestro y la publicas con un botón. Puedes ponerla en la foto de tu gráfico.
+/senal tp1, /senal sl o /senal cierre 101.5: aviso cómo va la que está abierta.
+Las automáticas de TradingView: /senales privado: te llegan solo a ti. /senales canal: salen en el canal.
 
 Para cambiar la guía, mándame el PDF nuevo. Para cambiar de canal, reenvíame un mensaje de ese canal.
 /ayuda: muestra este mensaje.`;
@@ -1403,13 +1406,17 @@ async function atenderMensaje(mensaje, env) {
     await mostrarProgramados(env, mensaje);
     return;
   }
-  if (orden && !["borrador", "exacto", "programar"].includes(orden)) {
+  if (orden && !["borrador", "exacto", "programar", "senal", "señal"].includes(orden)) {
     await responder(env, mensaje, "No conozco esa orden.\n\n" + AYUDA);
     return;
   }
   const canal = await env.DATOS.get("canal");
   if (!canal) {
     await responder(env, mensaje, "Todavía no sé cuál es tu canal. Reenvíame un mensaje de él.");
+    return;
+  }
+  if (orden === "senal" || orden === "señal") {
+    await prepararSenal(env, mensaje, texto);
     return;
   }
   if (orden === "programar") {
@@ -1474,6 +1481,13 @@ async function atenderBoton(toque, env) {
       ...archivoDe(control),
     });
     await responder(env, control, "✅ Publicado.", [[boton("🗑 Borrar", "borrar:" + publicado.message_id)]]);
+    return;
+  }
+
+  if (accion === "senal") {
+    await quitarBotones();
+    const publicado = await publicarSenalPropia(env, canal, id);
+    await responder(env, control, "✅ Señal publicada.", [[boton("🗑 Borrar", "borrar:" + publicado.message_id)]]);
     return;
   }
 
@@ -1993,10 +2007,10 @@ function detalle(m) {
   const ritmo = m.ritmo >= 1.3 ? "más movido de lo normal" : m.ritmo <= 0.7 ? "más tranquilo de lo normal" : "con un movimiento normal";
   return [
     `${m.nombre}: **${n(m.hoy.c)}** ${flecha(m.cambio)}`,
-    m.esDeHoy ? `• Hoy va entre ${n(m.hoy.l)} y ${n(m.hoy.h)}, ${ritmo}.` : `• Último dato: ${decirDia(new Date(m.hoy.dia))}, entre ${n(m.hoy.l)} y ${n(m.hoy.h)}.`,
-    m.semana !== null && `• En 7 días: ${porciento(m.semana)}${m.mes === null ? "" : `. En 30 días: ${porciento(m.mes)}`}.`,
-    `• Promedio de 20 días: ${n(m.media20)} (el precio está ${arriba20 ? "por encima" : "por debajo"})${m.media50 === null ? "" : `. De 50 días: ${n(m.media50)} (${arriba50 ? "por encima" : "por debajo"})`}. Según esto, ${contexto}.`,
-    `• Zona de las últimas 5 velas diarias: máximo ${n(m.maximo)} y mínimo ${n(m.minimo)}.`,
+    m.esDeHoy ? `📏 Hoy va entre ${n(m.hoy.l)} y ${n(m.hoy.h)}, ${ritmo}.` : `🕒 Último dato: ${decirDia(new Date(m.hoy.dia))}, entre ${n(m.hoy.l)} y ${n(m.hoy.h)}.`,
+    m.semana !== null && `📅 En 7 días: ${porciento(m.semana)}${m.mes === null ? "" : `. En 30 días: ${porciento(m.mes)}`}.`,
+    `〰️ Promedio de 20 días: ${n(m.media20)} (el precio está ${arriba20 ? "por encima" : "por debajo"})${m.media50 === null ? "" : `. De 50 días: ${n(m.media50)} (${arriba50 ? "por encima" : "por debajo"})`}. Según esto, ${contexto}.`,
+    `🎚 Zona de las últimas 5 velas diarias: máximo ${n(m.maximo)} y mínimo ${n(m.minimo)}.`,
   ].filter(Boolean).join("\n");
 }
 
@@ -2008,18 +2022,18 @@ function lectura(listos) {
   const quieto = (m) => Math.abs(m.cambio) < 0.1;
   const lineas = [];
   if (oro && dolar) {
-    if (quieto(oro) || quieto(dolar)) lineas.push("**Dólar y oro:** al menos uno de los dos está casi quieto, así que hoy su relación dice poco.");
-    else if (oro.cambio > 0 === dolar.cambio > 0) lineas.push(`**Dólar y oro:** hoy los dos ${oro.cambio > 0 ? "suben" : "bajan"}. No es lo más común, porque muchas veces van al revés.`);
-    else lineas.push(`**Dólar y oro:** el dólar ${verbo(dolar)} y el oro ${verbo(oro)}. Es la relación que se ve con más frecuencia, aunque no siempre se cumple.`);
+    if (quieto(oro) || quieto(dolar)) lineas.push("💵 **Dólar y oro:** al menos uno de los dos está casi quieto, así que hoy su relación dice poco.");
+    else if (oro.cambio > 0 === dolar.cambio > 0) lineas.push(`💵 **Dólar y oro:** hoy los dos ${oro.cambio > 0 ? "suben" : "bajan"}. No es lo más común, porque muchas veces van al revés.`);
+    else lineas.push(`💵 **Dólar y oro:** el dólar ${verbo(dolar)} y el oro ${verbo(oro)}. Es la relación que se ve con más frecuencia, aunque no siempre se cumple.`);
   }
   if (bolsa && bitcoin) {
-    if (quieto(bolsa) || quieto(bitcoin)) lineas.push("**Bolsa y bitcoin:** al menos uno de los dos está casi quieto por ahora.");
-    else if (bolsa.cambio > 0 === bitcoin.cambio > 0) lineas.push(`**Bolsa y bitcoin:** ${bolsa.cambio > 0 ? "suben" : "bajan"} juntos. Suele pasar cuando el mercado ${bolsa.cambio > 0 ? "se anima a tomar" : "prefiere evitar el"} riesgo.`);
-    else lineas.push(`**Bolsa y bitcoin:** van en direcciones distintas. La bolsa ${verbo(bolsa)} y bitcoin ${verbo(bitcoin)}.`);
+    if (quieto(bolsa) || quieto(bitcoin)) lineas.push("🏦 **Bolsa y bitcoin:** al menos uno de los dos está casi quieto por ahora.");
+    else if (bolsa.cambio > 0 === bitcoin.cambio > 0) lineas.push(`🏦 **Bolsa y bitcoin:** ${bolsa.cambio > 0 ? "suben" : "bajan"} juntos. Suele pasar cuando el mercado ${bolsa.cambio > 0 ? "se anima a tomar" : "prefiere evitar el"} riesgo.`);
+    else lineas.push(`🏦 **Bolsa y bitcoin:** van en direcciones distintas. La bolsa ${verbo(bolsa)} y bitcoin ${verbo(bitcoin)}.`);
   }
   const movidos = listos.filter((m) => m.esDeHoy && m.ritmo >= 1.3).map((m) => m.corto);
-  if (movidos.length) lineas.push(`**Más movimiento de lo normal:** ${movidos.join(", ")}. Con recorridos más grandes, el mismo tamaño de posición arriesga más.`);
-  return lineas.length && `🔎 **Cómo leerlo**\n${lineas.map((l) => "• " + l).join("\n")}`;
+  if (movidos.length) lineas.push(`⚡ **Más movimiento de lo normal:** ${movidos.join(", ")}. Con recorridos más grandes, el mismo tamaño de posición arriesga más.`);
+  return lineas.length && `🔎 **Cómo leerlo**\n${lineas.join("\n")}`;
 }
 
 // Arma la gráfica de velas: una barra delgada para la mecha y una gruesa para el cuerpo.
@@ -2297,12 +2311,12 @@ async function resumenSemanal(env) {
 
   return `📋 **Resultado de las señales de esta semana**
 
-Señales cerradas: ${cierres.length}
-En total: ${contar(cierres)}
+🏁 Señales cerradas: ${cierres.length}
+📊 En total: ${contar(cierres)}
 ${detalle}
 R es lo que se arriesga en cada señal: +1R es ganar lo mismo que arriesgaste y -1R es perderlo.
 
-Son resultados del indicador, para cuenta demo. Lo que pasó esta semana no garantiza la próxima.`;
+Son las señales publicadas en este canal, para cuenta demo. Lo que pasó esta semana no garantiza la próxima.`;
 }
 
 // ---------- Señales de TradingView ----------
@@ -2328,18 +2342,146 @@ async function publicarSenal(cuerpo, env) {
 }
 
 // Agrega un símbolo, la tarjeta y el aviso. Los precios quedan como los mandó el indicador.
+const MERCADOS_SENAL = { XAUUSD: "ORO (XAUUSD)", XAGUSD: "PLATA (XAGUSD)", BTCUSD: "BITCOIN (BTCUSD)", BTCUSDT: "BITCOIN (BTCUSDT)", ETHUSD: "ETHEREUM (ETHUSD)", EURUSD: "EURO/DÓLAR (EURUSD)" };
+const EMOJI_TP = ["🍼", "🎓", "💼", "👑"]; // Bull bebé, profesor, millonario y supermillonario
+
 function formatoSenal(texto) {
   const entrada = /^(COMPRA|VENTA)\b/.test(texto);
-  const simbolo = texto.startsWith("COMPRA") ? "🟢" : texto.startsWith("VENTA") ? "🔴" : texto.startsWith("CIERRE") ? "🏁" : /tocó TP\d/.test(texto) ? "🎯" : "📊";
-  const nombres = texto.replace(/\bTP([1-4])\b/g, "Take Profit $1").replace("Objetivos tocados", "Take Profits tocados");
-  const cuerpo = simbolo + " " + nombres + (entrada ? "\n\n" + AVISO_SENAL : "");
-  const pie = conFormato(entrada ? "\n\n" + CONTACTO : PIE);
+  const [titulo, ...lineas] = texto.replace(/^((?:COMPRA|VENTA|CIERRE)?\s*)([A-Z]{6,7})\b/, (_, antes, mercado) => antes + (MERCADOS_SENAL[mercado] || mercado)).split("\n");
+  const toque = titulo.match(/^(.+): tocó TP([1-4]) en ([\d.,]*\d)(?:\. (Mueve el stop[^:]*: .+))?$/);
+  const cierre = titulo.match(/^CIERRE (.+?): (.+)\. Objetivos tocados: (\d de \d)\. Resultado: ([+-]?[\d.]+)R$/);
+
+  let partes;
+  if (entrada) {
+    const iconos = [[/^Tipo:/, "🧭"], [/^Entrada:/, "📍"], [/^Stop loss:/, "🛑"], [/^Costo/, "💸"], [/^Cierra/, "⏱"]];
+    const decorar = (linea) => {
+      const tp = linea.match(/^TP([1-4]): (.+)$/);
+      if (tp) return `${EMOJI_TP[tp[1] - 1]} Take Profit ${tp[1]}: **${tp[2]}**`;
+      const icono = iconos.find(([patron]) => patron.test(linea))?.[1];
+      return icono ? `${icono} ${linea.replace(/^(Entrada|Stop loss): (.+)$/, "$1: **$2**")}` : linea;
+    };
+    partes = [`${titulo.startsWith("COMPRA") ? "🟢📈" : "🔴📉"} **${titulo}**`, "", ...lineas.map(decorar)];
+  } else if (toque) {
+    const [, mercado, numero, precio, consejo] = toque;
+    partes = [`${EMOJI_TP[numero - 1]}🎯 **${mercado}: ¡Take Profit ${numero} tocado!** 🔥`, "", `💰 Precio: **${precio}**`, consejo && `🔒 ${consejo}`, ...lineas];
+  } else if (cierre) {
+    const [, mercado, motivo, tocados, resultado] = cierre;
+    const signo = Number(resultado) > 0 ? "✅" : Number(resultado) < 0 ? "❌" : "➖";
+    partes = [`🏁 **CIERRE ${mercado}**`, "", `📌 ${motivo.replace(/\bTP([1-4])\b/g, "Take Profit $1")}`, `🎯 Take Profits tocados: ${tocados}`, `${signo} Resultado: **${resultado}R** (veces lo que se arriesgó)`, ...lineas];
+  } else {
+    partes = [`${titulo.startsWith("CIERRE") ? "🏁" : "📊"} ${titulo.replace(/\bTP([1-4])\b/g, "Take Profit $1")}`, ...lineas];
+  }
   const imagen = tarjeta(texto);
   return {
-    texto: cuerpo + pie.texto,
-    entidades: [...(entrada ? [{ type: "bold", offset: 0, length: cuerpo.indexOf("\n") }] : []), ...pie.entidades.map((e) => ({ ...e, offset: e.offset + cuerpo.length }))],
+    ...conFormato(partes.filter((x) => typeof x === "string").join("\n") + (entrada ? `\n\n${AVISO_SENAL}\n\n${CONTACTO}` : PIE)),
     ...(imagen && { foto: IMAGENES + imagen + ".jpg" }),
   };
+}
+
+// ---------- Señales escritas por el dueño: /senal ----------
+
+const EJEMPLO_SENAL = `Escríbela así, con tus precios:
+
+/senal compra oro 100 sl 98 tp 101 102 103 104
+
+Después, cuando avance:
+/senal tp1 (o tp2, tp3, tp4)
+/senal sl si tocó el stop loss
+/senal cierre 101.5 si la cierras en ese precio`;
+const APODOS = { oro: "XAUUSD", gold: "XAUUSD", plata: "XAGUSD", bitcoin: "BTCUSD", btc: "BTCUSD", ethereum: "ETHUSD", eth: "ETHUSD", euro: "EURUSD", eurodolar: "EURUSD" };
+const PRECIO = /\d+(?:[.,]\d+)*/g;
+
+// "3,620.50" y "3620,50" valen lo mismo. Se publica como lo escribió el dueño.
+const numero = (escrito) => Number(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(escrito) ? escrito.replaceAll(",", "") : escrito.replace(",", "."));
+
+function leerSenal(crudo) {
+  const texto = crudo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/take\s*profits?/g, "tp").replace(/stop\s*loss|\bstop\b/g, "sl").replace(/\btp\s*[1-4]\b(?![.,]\d)/g, "tp").replace(/\//g, "");
+  const lado = texto.match(/\b(compra|buy|venta|vende|sell)\b/)?.[1];
+  const resto = texto.replace(/\b(compra|buy|venta|vende|sell|entrada|en|a|de)\b/g, " ");
+  const mercado = resto.match(/\b[a-z]{2,}\d*\b/)?.[0];
+  const [antes, despues = ""] = resto.split(/\bsl\b/);
+  const [zonaStop, ...zonaTps] = despues.split(/\btp\b/);
+  const entrada = antes.replace(mercado, "").match(PRECIO)?.[0];
+  const stop = zonaStop.match(PRECIO)?.[0];
+  const tps = zonaTps.join(" ").match(PRECIO) || [];
+  if (!lado || !mercado || ["sl", "tp"].includes(mercado) || !entrada || !stop || !tps.length) throw new Error("No entendí la señal. " + EJEMPLO_SENAL);
+  if (tps.length > 4) throw new Error("Son máximo 4 take profits.");
+
+  const compra = lado === "compra" || lado === "buy";
+  const orden = [stop, entrada, ...tps].map(numero);
+  if (!orden.every((x, i) => i === 0 || (compra ? x > orden[i - 1] : x < orden[i - 1]))) {
+    throw new Error(compra ? "Revisa los precios. En una compra, el stop loss va por debajo de la entrada y los take profits por encima, de menor a mayor." : "Revisa los precios. En una venta, el stop loss va por encima de la entrada y los take profits por debajo, de mayor a menor.");
+  }
+  return { compra, mercado: APODOS[mercado] || mercado.toUpperCase(), entrada, stop, tps, tocados: 0 };
+}
+
+// Cierra lo que queda de la señal en un precio. Se cuenta como si cada take profit cerrara una parte igual.
+function resultadoDe(senal, tocados, salida) {
+  const lado = senal.compra ? 1 : -1;
+  const riesgo = Math.abs(numero(senal.entrada) - numero(senal.stop));
+  const partes = senal.tps.map((tp, i) => ((numero(i < tocados ? tp : salida) - numero(senal.entrada)) * lado) / riesgo);
+  const total = promedio(partes);
+  return `${total > 0.004 ? "+" : ""}${Math.abs(total) <= 0.004 ? "0.00" : total.toFixed(2)}`;
+}
+
+async function buscarSenal(env, texto) {
+  const abiertas = (await env.DATOS.list({ prefix: "senal:" })).keys.map((k) => k.name.slice(6));
+  if (!abiertas.length) throw new Error("No tienes ninguna señal abierta. " + EJEMPLO_SENAL);
+  const nombrada = abiertas.find((m) => texto.split(/\s+/).some((p) => (APODOS[p] || p.toUpperCase()) === m));
+  if (!nombrada && abiertas.length > 1) throw new Error(`Tienes varias señales abiertas: ${abiertas.join(", ")}. Dime de cuál, por ejemplo: /senal ${abiertas[0].toLowerCase()} tp1`);
+  return env.DATOS.get("senal:" + (nombrada || abiertas[0]), "json");
+}
+
+// Prepara la señal o su avance y la muestra al dueño. Solo se publica cuando toca el botón.
+async function prepararSenal(env, mensaje, crudo) {
+  const texto = crudo.trim().toLowerCase().replace(/take\s*profit/g, "tp").replace(/stop\s*loss/g, "sl");
+  if (!texto) throw new Error(EJEMPLO_SENAL);
+  let senal, aviso;
+  let nota = "";
+  if (/\b(compra|buy|venta|vende|sell)\b/.test(texto)) {
+    senal = leerSenal(crudo);
+    if (await env.DATOS.get("senal:" + senal.mercado)) nota = `⚠️ Ya tienes una señal abierta de ${senal.mercado}. Si publicas esta, la reemplaza y la anterior no cuenta en el resumen. Mejor ciérrala primero.`;
+    aviso = [`${senal.compra ? "COMPRA" : "VENTA"} ${senal.mercado}`, `Entrada: ${senal.entrada}`, `Stop loss: ${senal.stop}`, ...senal.tps.map((tp, i) => `TP${i + 1}: ${tp}`)].join("\n");
+  } else {
+    senal = await buscarSenal(env, texto);
+    const { mercado, tps, stop } = senal;
+    const tp = Number(texto.match(/\btp\s*([1-4])\b/)?.[1]);
+    const cierre = (motivo, tocados, salida) => `CIERRE ${mercado}: ${motivo} en ${salida}. Objetivos tocados: ${tocados} de ${tps.length}. Resultado: ${resultadoDe(senal, tocados, salida)}R`;
+    if (tp) {
+      if (tp > tps.length) throw new Error(`Esa señal solo tiene ${tps.length} take profits.`);
+      if (tp <= senal.tocados) throw new Error(`Ya publicaste el Take Profit ${tp} de ${mercado}.`);
+      senal.tocados = tp;
+      senal.cerrada = tp === tps.length;
+      aviso = senal.cerrada ? cierre(`Llegó a TP${tp}`, tp, tps[tp - 1]) : `${mercado}: tocó TP${tp} en ${tps[tp - 1]}`;
+    } else if (/\bsl\b/.test(texto)) {
+      senal.cerrada = true;
+      aviso = cierre("Tocó el stop loss", senal.tocados, stop);
+    } else if (/\bcierre\b/.test(texto)) {
+      const salida = texto.replace(/^.*\bcierre\b/, "").match(PRECIO)?.[0];
+      if (!salida) throw new Error("Dime en qué precio la cerraste. Ejemplo: /senal cierre 101.5");
+      senal.cerrada = true;
+      aviso = cierre("Se cerró a mano", senal.tocados, salida);
+    } else throw new Error("No entendí. " + EJEMPLO_SENAL);
+  }
+
+  const contenido = { ...formatoSenal(aviso), ...archivoDe(mensaje) };
+  if (contenido.video) delete contenido.foto;
+  const id = String(mensaje.message_id);
+  await env.DATOS.put("porpublicar:" + id, JSON.stringify({ senal, aviso, contenido }), { expirationTtl: 86400 });
+  if (nota) await responder(env, mensaje, nota);
+  await enviar(env, mensaje.chat.id, contenido, { reply_markup: { inline_keyboard: [[boton("✅ Publicar en el canal", "senal:" + id)], [boton("❌ Descartar", "descartar")]] } });
+}
+
+async function publicarSenalPropia(env, canal, id) {
+  const guardada = await env.DATOS.get("porpublicar:" + id, "json");
+  if (!guardada) throw new Error("Esa señal ya se publicó o venció. Escríbela otra vez.");
+  await env.DATOS.delete("porpublicar:" + id);
+  const { senal, aviso, contenido } = guardada;
+  const publicado = await publicarConImagen(env, canal, contenido);
+  if (senal.cerrada) await env.DATOS.delete("senal:" + senal.mercado);
+  else await env.DATOS.put("senal:" + senal.mercado, JSON.stringify(senal));
+  await anotarCierre(env, aviso);
+  return publicado;
 }
 
 // Cada Take Profit y cada cierre lleva su tarjeta, también cuando la señal pierde.
@@ -2348,7 +2490,7 @@ function tarjeta(texto) {
   if (takeProfit) return "tp" + takeProfit;
   const resultado = texto.match(/^CIERRE [\s\S]*Resultado: ([+-]?\d+(?:\.\d+)?)R/)?.[1];
   if (resultado === undefined) return "";
-  if (/Objetivos tocados: 4 de 4/.test(texto)) return "tp4";
+  if (/Objetivos tocados: ([1-4]) de \1/.test(texto)) return "tp4";
   return Number(resultado) > 0 ? "ganada" : Number(resultado) < 0 ? "perdida" : "neutra";
 }
 

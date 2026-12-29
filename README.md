@@ -1,6 +1,6 @@
 # Bot de Telegram de BullTrade
 
-Contesta los mensajes privados de tu cuenta, publica en tu canal, programa mensajes y pasa las señales de TradingView.
+Contesta los mensajes privados de tu cuenta, publica en tu canal, programa mensajes y publica señales, tuyas (`/senal`) o de TradingView.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/esparzaandres915-lgtm/Grupo-Trading)
 
