@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "grupo-trading",
+  "name": "bot-bulltrade",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
@@ -8,6 +8,6 @@
   "ai": { "binding": "AI" },
   // Memoria del bot. Cloudflare la crea al instalar
   "kv_namespaces": [{ "binding": "DATOS" }],
-  // Todos los días a las 9:00 a. m. de Colombia (14:00 UTC)
-  "triggers": { "crons": ["0 14 * * *"] }
+  // Cada 5 minutos revisa si hay algo para publicar
+  "triggers": { "crons": ["*/5 * * * *"] }
 }
