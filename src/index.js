@@ -103,11 +103,11 @@ const MAXIMO_IA_POR_DIA = 25; // Respuestas con IA por persona al día
 // ========== LO QUE PUBLICA SOLO ==========
 
 // Qué sale cada día y a qué hora de Colombia. Las horas van en formato de 24 horas y de 5 en 5 minutos.
-// Opciones: "saludo", "precios", "concepto", "mercado", "psicologia", "animo" y "resumen".
+// Opciones: "saludo", "precios", "concepto", "mercado", "psicologia", "animo", "encuesta" y "resumen".
 // Para quitar un mensaje, borra su parte. Deja {} en un día sin mensajes.
 const PROGRAMA = {
   lunes: { "07:00": "saludo", "09:00": "concepto", "13:00": "precios", "20:00": "psicologia" },
-  martes: { "07:00": "saludo", "13:00": "precios", "20:00": "psicologia" },
+  martes: { "07:00": "saludo", "09:00": "encuesta", "13:00": "precios", "20:00": "psicologia" },
   miercoles: { "07:00": "saludo", "09:00": "mercado", "13:00": "precios", "20:00": "psicologia" },
   jueves: { "07:00": "saludo", "13:00": "precios", "20:00": "psicologia" },
   viernes: { "07:00": "saludo", "09:00": "concepto", "13:00": "precios", "20:00": "psicologia" },
@@ -1196,6 +1196,22 @@ const LIMITE_TEXTO = 4096; // Límites de Telegram
 const LIMITE_PIE = 1024;
 
 // Imágenes que acompañan los mensajes. Están en la carpeta "imagenes" del repositorio.
+// Una por semana, en este orden. Al terminar la lista, empiezan de nuevo. Primero la pregunta y después de 2 a 12 opciones.
+const ENCUESTAS = [
+  ["🥇 ¿Cómo crees que cierra el oro hoy?", "📈 Sube", "📉 Baja", "➖ Casi igual", "👀 Solo miro"],
+  ["🌎 ¿Qué mercado sigues más?", "🥇 Oro", "₿ Cripto", "💶 Divisas", "📊 Índices", "🏢 Acciones"],
+  ["🛑 ¿Cuándo pones tu stop loss?", "Antes de entrar", "Después de entrar", "A veces no lo pongo", "Todavía no opero"],
+  ["🌱 ¿Cuánto tiempo llevas en el trading?", "Estoy empezando", "Menos de 1 año", "De 1 a 3 años", "Más de 3 años"],
+  ["₿ ¿Cómo crees que termina bitcoin esta semana?", "📈 Más arriba", "📉 Más abajo", "➖ Casi igual", "👀 No lo sigo"],
+  ["🧠 ¿Qué te cuesta más?", "Esperar mi entrada", "Respetar el stop", "Cerrar sin afán", "Parar después de perder"],
+  ["⏱ ¿En qué temporalidad miras más el gráfico?", "1 a 5 minutos", "15 minutos a 1 hora", "4 horas", "Diario o más"],
+  ["📏 ¿Cuánto arriesgas por operación?", "1% o menos", "Entre 1% y 3%", "Más de 3%", "Nunca lo he calculado"],
+  ["🥇 ¿Cómo crees que termina el oro esta semana?", "📈 Más arriba", "📉 Más abajo", "➖ Casi igual", "👀 Solo miro"],
+  ["📓 ¿Llevas un diario de tus operaciones?", "Sí, siempre", "A veces", "No, pero quiero empezar", "No me hace falta"],
+  ["🕐 ¿A qué hora miras más el mercado?", "🌅 En la mañana", "☀️ En la tarde", "🌙 En la noche", "A cualquier hora"],
+  ["📚 ¿Qué quieres que expliquemos más?", "Velas y patrones", "Manejo del riesgo", "Psicología", "Estrategias paso a paso", "Noticias"],
+];
+
 const IMAGENES = "https://raw.githubusercontent.com/esparzaandres915-lgtm/Grupo-Trading/main/imagenes/";
 const HISTORIAL = "https://xaus.com/api/v1/chart?range=3mo&interval=1d&symbol="; // Velas diarias de tres meses
 const GRAFICAS = "https://quickchart.io/chart"; // Dibuja las gráficas. Gratis y sin clave
@@ -1764,7 +1780,7 @@ function revisar(idea, texto) {
 const DIAS = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
 const NOMBRES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-const TITULOS = { psicologia: "psicología", animo: "ánimo", concepto: "concepto de trading", resumen: "resultado de las señales" };
+const TITULOS = { psicologia: "psicología", animo: "ánimo", encuesta: "encuesta de la semana", concepto: "concepto de trading", resumen: "resultado de las señales" };
 const MINUTO = 60000;
 const DIA = 1440 * MINUTO;
 const COLOMBIA = 5 * 60 * MINUTO; // Colombia está siempre 5 horas detrás de UTC
@@ -1817,6 +1833,11 @@ async function preparar(env, tema, local) {
   if (tema === "resumen") {
     const resumen = await resumenSemanal(env);
     return resumen && { contenido: conFormato(resumen + PIE) };
+  }
+  if (tema === "encuesta") {
+    const turno = Number(await env.DATOS.get("turno:encuesta")) || 0;
+    const [pregunta, ...opciones] = ENCUESTAS[turno % ENCUESTAS.length];
+    return { contenido: { encuesta: { pregunta, opciones } }, guardar: () => env.DATOS.put("turno:encuesta", String(turno + 1)) };
   }
   const { mensaje, turno } = await proximoMensaje(env, tema);
   return {
@@ -2140,7 +2161,9 @@ async function precios(env, local) {
 }
 
 // Si Telegram no puede cargar la imagen, el mensaje sale igual sin ella.
-async function publicarConImagen(env, chat, { album, ...contenido }) {
+async function publicarConImagen(env, chat, { album, encuesta, ...contenido }) {
+  // En un canal, Telegram solo acepta encuestas anónimas.
+  if (encuesta) return telegram(env, "sendPoll", { chat_id: chat, question: encuesta.pregunta, options: encuesta.opciones.map((text) => ({ text })), is_anonymous: true });
   if (album) {
     try {
       await enviarAlbum(env, chat, album);
