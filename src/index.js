@@ -2371,7 +2371,7 @@ async function publicarSenal(cuerpo, env) {
 function separarAvisos(texto) {
   return texto
     .replace(/ ?(Solo para demo|Prueba en demo)\./g, "")
-    .split(/\n+(?=(?:COMPRA|VENTA|CIERRE|TP1) [A-Z])/)
+    .split(/\n+(?=(?:COMPRA|VENTA|CIERRE|AVISO|TP1) [A-Z])/)
     .map((aviso) => aviso.trim().replace(/^TP1 (\S+) en ([\d.,]*\d)\. /, "$1: tocó TP1 en $2. "));
 }
 
@@ -2385,8 +2385,17 @@ function formatoSenal(texto) {
   const toque = titulo.match(/^(.+): tocó TP([1-4]) en ([\d.,]*\d)(?:\. (.+))?$/);
   const cierre = titulo.match(/^CIERRE (.+?): (.+?)(?:\. Objetivos tocados: (\d de \d))?\. Resultado:? ([+-]?[\d.]+)R$/);
 
+  const aviso = texto.match(/^AVISO (CANCELADO )?([A-Z]{4,7}): (.+)/);
+
   let partes;
-  if (entrada) {
+  if (aviso) {
+    const [, cancelado, mercado, detalle] = aviso;
+    const nombre = MERCADOS_SENAL[mercado] || mercado;
+    const direccion = /COMPRA/.test(detalle) ? "🟢 Posible **COMPRA**" : /VENTA/.test(detalle) ? "🔴 Posible **VENTA**" : "👀 Posible señal";
+    partes = cancelado
+      ? [`🚫 **${nombre}: esta vez no hay señal**`, "", `📌 ${detalle[0].toUpperCase()}${detalle.slice(1)}`, ...lineas, "", "Cancelamos el aviso anterior. No entrar también es una decisión. 🧘"]
+      : [`⏰👀 **ATENTOS: se acerca una señal de ${nombre}**`, "", direccion, ...lineas.map((linea) => (/^Zona:/.test(linea) ? "📍 " : /^Atentos/.test(linea) ? "⏱ " : "") + linea), "", "✋ **Todavía no entres.** Si se confirma, te mandamos la entrada, el stop loss y los take profits. Si no, también te avisamos."];
+  } else if (entrada) {
     const iconos = [[/^Tipo:/, "🧭"], [/^Entrada:/, "📍"], [/^Stop loss:/, "🛑"], [/^(Costo|Riesgo)/, "💸"], [/^Cierra/, "⏱"]];
     const decorar = (linea) => {
       const tp = linea.match(/^TP([1-4]): (.+)$/);

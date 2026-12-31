@@ -37,4 +37,14 @@ XAUUSD: tocó TP1 en 101  (hasta TP4; también "TP1 XAUUSD en 101. Cierra la mit
 CIERRE COMPRA XAUUSD de 100: tocó el stop loss en 98. Resultado -1.00R
 ```
 
+Aviso antes de la señal, y qué mandar si al final no sale:
+
+```
+AVISO XAUUSD: posible COMPRA      (o "posible VENTA", o "posible señal")
+Zona: 100 a 102
+Atentos hasta las 10:30 (hora Colombia)
+
+AVISO CANCELADO XAUUSD: el precio se alejó de la zona
+```
+
 El resultado de cada cierre publicado en el canal cuenta en el resumen del domingo.
