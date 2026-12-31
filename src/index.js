@@ -116,6 +116,51 @@ const PROGRAMA = {
 };
 
 // Van al final de lo que redacta o publica el bot. Lo que va entre ** sale en negrita y entre __ en cursiva.
+// Lo que sale solo en el canal VIP. "plan" es el plan del oro y "cierre", el resultado de las señales del día.
+const PROGRAMA_VIP = {
+  lunes: { "06:45": "plan", "17:10": "cierre" },
+  martes: { "06:45": "plan", "17:10": "cierre" },
+  miercoles: { "06:45": "plan", "17:10": "cierre" },
+  jueves: { "06:45": "plan", "17:10": "cierre" },
+  viernes: { "06:45": "plan", "17:10": "cierre" },
+  sabado: {},
+  domingo: {},
+};
+const MINUTOS_ANTES_DE_NOTICIA = 30; // Con cuánta anticipación avisa el VIP
+
+// Se publica y se fija en el VIP con /bienvenida
+const BIENVENIDA_VIP = `👑 **Bienvenido a BullTrade VIP**
+
+Lee esto antes de tomar tu primera señal. Son dos minutos.
+
+📬 **Qué vas a recibir**
+• **Plan del oro**, de lunes a viernes en la mañana: tendencia, zonas y noticias.
+• **Señales** con entrada, stop loss y take profits.
+• **Alerta de noticias** ${MINUTOS_ANTES_DE_NOTICIA} minutos antes de los datos de Estados Unidos que más mueven el oro.
+• **Cierre del día** con el resultado de las señales, ganen o pierdan.
+
+📖 **Cómo leer una señal**
+📍 **Entrada:** el precio de la señal. Si ya se alejó mucho, déjala pasar.
+🛑 **Stop loss:** donde se acepta que la idea falló. Ponlo siempre, desde el primer momento.
+🍼🎓💼👑 **Take Profit 1 a 4:** precios para ir cerrando por partes.
+🔒 **Mueve el stop:** cuando te lo digamos, acerca la protección de lo que te queda abierto.
+⏰ **Atentos:** se acerca una señal. Todavía no entres.
+
+🧮 **Cuánto arriesgar**
+Decide antes cuánto aceptas perder por señal. Muchos traders usan 1% de su cuenta o menos.
+
+Ejemplo: con 500 USD, el 1% son 5 USD. Si el stop está a 10 USD por onza, tu tamaño es 0,5 onzas. En muchos brókers, 0,01 lotes de oro es 1 onza, que ahí arriesga 10 USD. Revisa el tuyo.
+
+Si el tamaño mínimo arriesga más de lo que aceptas, no tomes esa señal.
+
+✅ **Reglas de la casa**
+• No muevas el stop para darle más espacio.
+• No dobles el tamaño para recuperar una pérdida.
+• Prueba primero en una cuenta demo hasta entender cómo funciona.
+• Tú decides cada operación. Nadie de BullTrade te pedirá claves ni manejar tu cuenta.
+
+⚠️ Va a haber señales perdedoras. Ninguna garantiza ganancias y puedes perder dinero. Usa solo dinero que puedas perder.`;
+
 const CONTACTO = "💬 **Escríbenos** 👉 @BULLTRADSIGNALS";
 const AVISO_RIESGO = "__Contenido educativo. Operar tiene riesgo de pérdida.__";
 
@@ -192,19 +237,23 @@ const PLANES = {
 const EEUU = "America/New_York";
 const CALENDARIO = [
   {
-    nombre: "empleo de Estados Unidos (NFP)", hora: "08:30", zona: EEUU,
+    nombre: "empleo de Estados Unidos (NFP)",
+    porque: "Muestra cuántos empleos se crearon. Cambia lo que el mercado espera de las tasas, y eso mueve el dólar y el oro.", hora: "08:30", zona: EEUU,
     fechas: ["2027-01-08", "2027-02-05", "2027-03-05", "2027-04-02", "2027-05-07", "2027-06-04", "2027-07-02", "2027-08-06", "2027-09-03", "2027-10-08", "2027-11-05", "2027-12-03"],
   },
   {
-    nombre: "inflación de Estados Unidos (IPC)", hora: "08:30", zona: EEUU,
+    nombre: "inflación de Estados Unidos (IPC)",
+    porque: "Muestra cuánto suben los precios. Influye en lo que hará la Reserva Federal con las tasas, y por eso mueve el dólar y el oro.", hora: "08:30", zona: EEUU,
     fechas: ["2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13", "2027-05-12", "2027-06-10", "2027-07-14", "2027-08-11", "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10"],
   },
   {
-    nombre: "PIB e inflación PCE de Estados Unidos", hora: "08:30", zona: EEUU,
+    nombre: "PIB e inflación PCE de Estados Unidos",
+    porque: "Muestra cómo va la economía, junto con la medida de inflación que más sigue la Reserva Federal.", hora: "08:30", zona: EEUU,
     fechas: ["2027-01-28", "2027-02-25", "2027-03-31", "2027-04-29", "2027-05-27", "2027-06-25", "2027-07-29", "2027-08-25", "2027-09-30", "2027-10-28", "2027-11-24", "2027-12-22"],
   },
   {
-    nombre: "decisión de tasas de la Reserva Federal", hora: "14:00", zona: EEUU,
+    nombre: "decisión de tasas de la Reserva Federal",
+    porque: "Define las tasas de Estados Unidos. Media hora después suele hablar su presidente, y ahí puede venir otro movimiento fuerte.", hora: "14:00", zona: EEUU,
     fechas: ["2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-11-17"],
   },
   {
@@ -1213,8 +1262,9 @@ const ENCUESTAS = [
 ];
 
 const IMAGENES = "https://raw.githubusercontent.com/esparzaandres915-lgtm/Grupo-Trading/main/imagenes/";
-const HISTORIAL = "https://xaus.com/api/v1/chart?range=3mo&interval=1d&symbol="; // Velas diarias de tres meses
+const HISTORIAL = "https://xaus.com/api/v1/chart?interval=1d&range="; // Velas diarias
 const GRAFICAS = "https://quickchart.io/chart"; // Dibuja las gráficas. Gratis y sin clave
+const HORAS = "https://xaus.com/api/v1/chart?range=1mo&interval=1h&symbol=xau";
 const PRECIOS = "https://xaus.com/api/v1/spot"; // Gratis, sin clave y con uso comercial permitido
 const PIE = `\n\n${CONTACTO}\n\n${AVISO_RIESGO}`;
 
@@ -1265,6 +1315,8 @@ Las automáticas de TradingView: /senales privado: te llegan solo a ti. /senales
 Canal VIP:
 Reenvíame un mensaje del VIP y toca "Mi canal VIP". Desde ahí, las señales salen solo en el VIP y los mensajes diarios siguen en el gratis.
 /vip y tu texto: lo publico tal cual en el VIP.
+/bienvenida: te muestro la guía para los miembros y la fijas con un botón.
+/siguiente vip: te muestro el próximo plan del oro y el cierre del día.
 
 Para cambiar la guía, mándame el PDF nuevo. Para cambiar de canal, reenvíame un mensaje de ese canal.
 /ayuda: muestra este mensaje.`;
@@ -1409,8 +1461,13 @@ async function atenderMensaje(mensaje, env) {
     await responder(env, mensaje, accion === "apagar" ? "⏸ No publico más mensajes por mi cuenta. Las señales siguen igual." : "▶️ Vuelvo a publicar los mensajes de la semana.");
     return;
   }
+  if (orden === "bienvenida") {
+    await enviar(env, mensaje.chat.id, conFormato(BIENVENIDA_VIP + `\n\n${CONTACTO}`), { reply_markup: { inline_keyboard: [[boton("📌 Publicar y fijar en el VIP", "bienvenida")], [boton("❌ Ahora no", "descartar")]] } });
+    return;
+  }
   if (orden === "siguiente") {
-    await mostrarSiguiente(env, mensaje);
+    const vip = texto.toLowerCase() === "vip";
+    await mostrarSiguiente(env, mensaje, vip ? PROGRAMA_VIP : PROGRAMA);
     return;
   }
   if (orden === "senales") {
@@ -1514,7 +1571,17 @@ async function atenderBoton(toque, env) {
     const privado = (await env.DATOS.get("senales")) === "privado";
     if (!privado) await env.DATOS.delete("senales"); // Sin elección, las señales van al VIP
     await quitarBotones();
-    await responder(env, control, "👑 Guardé tu canal VIP. Los mensajes diarios siguen en el canal gratis.\n\n" + (privado ? "Las señales de TradingView todavía te llegan solo a ti. Cuando quieras que salgan en el VIP, escribe /senales vip." : "Las señales saldrán solo en el VIP."));
+    await responder(env, control, "👑 Guardé tu canal VIP. Los mensajes diarios siguen en el canal gratis.\n\n" + (privado ? "Las señales de TradingView todavía te llegan solo a ti. Cuando quieras que salgan en el VIP, escribe /senales vip." : "Las señales saldrán solo en el VIP.") + "\n\nEscribe /bienvenida para ver la guía de los miembros y fijarla en el canal.");
+    return;
+  }
+
+  if (accion === "bienvenida") {
+    const vip = await env.DATOS.get("vip");
+    if (!vip) throw new Error("Todavía no sé cuál es tu canal VIP. Reenvíame un mensaje de él.");
+    await quitarBotones();
+    const publicado = await enviar(env, vip, conFormato(BIENVENIDA_VIP + `\n\n${CONTACTO}`));
+    const fijado = await telegram(env, "pinChatMessage", { chat_id: vip, message_id: publicado.message_id, disable_notification: true }).catch(() => null);
+    await responder(env, control, fijado ? "📌 Publicada y fijada en el VIP." : "✅ Publicada en el VIP, pero no pude fijarla. Fíjala tú: mantén presionado el mensaje y toca Fijar. Para que yo pueda, dame permiso de editar mensajes en los administradores del canal.", [[boton("🗑 Borrar", `borrar:${publicado.message_id}:${vip}`)]]);
     return;
   }
 
@@ -1810,7 +1877,7 @@ function revisar(idea, texto) {
 const DIAS = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
 const NOMBRES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-const TITULOS = { psicologia: "psicología", animo: "ánimo", encuesta: "encuesta de la semana", concepto: "concepto de trading", resumen: "resultado de las señales" };
+const TITULOS = { psicologia: "psicología", animo: "ánimo", encuesta: "encuesta de la semana", concepto: "concepto de trading", resumen: "resultado de las señales", plan: "plan del oro", cierre: "cierre del día" };
 const MINUTO = 60000;
 const DIA = 1440 * MINUTO;
 const COLOMBIA = 5 * 60 * MINUTO; // Colombia está siempre 5 horas detrás de UTC
@@ -1823,21 +1890,21 @@ const decirHora = (local) => `${local.getUTCHours() % 12 || 12}:${String(local.g
 const minutosDe = (hora) => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3));
 
 async function revisarHorario(ahora, env) {
-  await Promise.all([publicarProgramados(ahora, env), publicarDelDia(ahora, env)]);
+  await Promise.all([publicarProgramados(ahora, env), publicarDelDia(ahora, env, PROGRAMA, "canal"), publicarDelDia(ahora, env, PROGRAMA_VIP, "vip"), avisarNoticia(ahora, env), anotarPrecio(ahora, env)]);
 }
 
-async function publicarDelDia(ahora, env) {
+async function publicarDelDia(ahora, env, programa, destino) {
   const local = enColombia(ahora);
   const minuto = local.getUTCHours() * 60 + local.getUTCMinutes();
   // Si Cloudflare se salta un turno, el mensaje todavía puede salir en la media hora siguiente.
-  const pendientes = Object.entries(PROGRAMA[DIAS[local.getUTCDay()]]).filter(([hora]) => minuto >= minutosDe(hora) && minuto < minutosDe(hora) + 30);
+  const pendientes = Object.entries(programa[DIAS[local.getUTCDay()]]).filter(([hora]) => minuto >= minutosDe(hora) && minuto < minutosDe(hora) + 30);
   if (!pendientes.length) return;
 
-  const [dueno, canal, mensajes] = await Promise.all(["dueno", "canal", "mensajes"].map((dato) => env.DATOS.get(dato)));
+  const [dueno, canal, mensajes] = await Promise.all(["dueno", destino, "mensajes"].map((dato) => env.DATOS.get(dato)));
   if (!dueno || !canal || mensajes === "no") return;
 
   for (const [hora, tema] of pendientes) {
-    const marca = `hecho:${fechaDe(local)}:${hora}`;
+    const marca = `hecho:${destino === "vip" ? "vip:" : ""}${fechaDe(local)}:${hora}`;
     if (await env.DATOS.get(marca)) continue;
     const marcar = () => env.DATOS.put(marca, "si", { expirationTtl: 2 * 86400 });
     try {
@@ -1856,10 +1923,156 @@ async function publicarDelDia(ahora, env) {
   }
 }
 
+// Avisa en el VIP antes de los datos de Estados Unidos de CALENDARIO.
+async function avisarNoticia(ahora, env) {
+  const fecha = fechaDe(enColombia(ahora));
+  const cerca = CALENDARIO.filter((dato) => dato.zona === EEUU && dato.fechas.includes(fecha))
+    .map((dato) => ({ ...dato, falta: Math.round((instante(fecha, dato.hora, dato.zona) - ahora) / MINUTO) }))
+    .find((dato) => dato.falta >= 10 && dato.falta <= MINUTOS_ANTES_DE_NOTICIA);
+  if (!cerca) return;
+  const marca = `hecho:noticia:${fecha}:${cerca.hora}`;
+  const [dueno, vip, mensajes, hecho] = await Promise.all(["dueno", "vip", "mensajes", marca].map((dato) => env.DATOS.get(dato)));
+  if (!dueno || !vip || mensajes === "no" || hecho) return;
+  await env.DATOS.put(marca, "si", { expirationTtl: 2 * 86400 });
+  try {
+    await enviar(env, vip, noticia(cerca, ahora));
+  } catch (error) {
+    await telegram(env, "sendMessage", { chat_id: dueno, text: "❌ No pude publicar la alerta de noticias en el VIP. " + error.message });
+  }
+}
+
+function noticia({ nombre, porque, falta }, ahora) {
+  return conFormato(`🚨 **Noticia importante en ${falta} minutos**
+
+📰 **${nombre[0].toUpperCase()}${nombre.slice(1)}**
+🕒 ${decirHora(enColombia(ahora + falta * MINUTO))}, hora de Colombia
+
+${porque}
+
+⚡ **Qué puede pasar:** el oro puede saltar en las dos direcciones en segundos. El spread suele crecer y el stop puede cerrarse en un precio peor.
+
+✅ **Qué hacer**
+• Si tienes algo abierto, revisa tu stop y cuánto arriesgas.
+• Si no tienes nada, no hay afán. Espera a que pase el primer movimiento.${PIE}`);
+}
+
+// Las velas de xaus.com son de futuros y el oro de los brókers (XAUUSD) vale unos dólares distinto.
+// A las 6:00 a. m. se anota el precio de XAUUSD, para comparar los dos a la misma hora y corregir las zonas.
+async function anotarPrecio(ahora, env) {
+  const local = enColombia(ahora);
+  if (local.getUTCHours() !== 6 || local.getUTCMinutes() !== 0 || !(await env.DATOS.get("vip"))) return;
+  const precio = await oroAhora();
+  if (precio) await env.DATOS.put("oro:base", JSON.stringify({ ms: ahora, precio }), { expirationTtl: 5 * 86400 });
+}
+
+async function oroAhora() {
+  const datos = await pedir(PRECIOS);
+  const precio = datos && !datos.stale && datos.spot_usd_oz;
+  return Number.isFinite(precio) && precio > 0 ? precio : null;
+}
+
+// Cuánto hay que sumarle al futuro para llegar a XAUUSD. Devuelve null si no se puede saber bien.
+async function diferenciaOro(env, precio) {
+  const [base, horas] = await Promise.all([env.DATOS.get("oro:base", "json"), pedir(HORAS)]);
+  const velas = (horas?.points || []).filter((v) => v.c > 0);
+  if (!velas.length) return null;
+  const misma = base && velas.find((v) => v.t * 1000 === base.ms - 60 * MINUTO); // La vela que cerró a esa hora
+  const ultima = velas.at(-1);
+  if (!misma && Date.now() - ultima.t * 1000 > 90 * MINUTO) return null;
+  const diferencia = misma ? base.precio - misma.c : precio - ultima.c;
+  return Math.abs(diferencia) < precio * 0.015 ? diferencia : null;
+}
+
+async function planDelOro(env, local) {
+  const fecha = fechaDe(local);
+  if (CERRADO.includes(fecha)) return null;
+  const [velasFuturo, precio] = await Promise.all([velasDe("xau", "1y"), oroAhora()]);
+  const diferencia = precio && (await diferenciaOro(env, precio));
+  const cerradas = (velasFuturo || []).filter((v) => v.dia < fecha);
+  if (!precio || diferencia === null || cerradas.length < 120 || Date.parse(fecha) - Date.parse(cerradas.at(-1).dia) > 5 * DIA) {
+    throw new Error("Hoy no hay datos confiables del oro, así que preferí no publicar el plan.");
+  }
+  const velas = cerradas.map((v) => ({ dia: v.dia, o: v.o + diferencia, h: v.h + diferencia, l: v.l + diferencia, c: v.c + diferencia }));
+  const ayer = velas.at(-1);
+  const cambio = (precio / ayer.c - 1) * 100;
+  if (Math.abs(cambio) > 8) throw new Error("El precio del oro cambió demasiado y puede ser un error. No publiqué el plan.");
+
+  const ema100 = velas.reduce((ema, v) => ema + (v.c - ema) * (2 / 101), velas[0].c);
+  const media20 = promedio(velas.slice(-20).map((v) => v.c));
+  const recorrido = promedio(velas.slice(-14).map((v) => v.h - v.l));
+  const n = (valor) => cifra(valor, 0);
+  const lado = (media) => (Math.abs(precio - media) < recorrido / 4 ? 0 : precio > media ? 1 : -1);
+  const [fondo, corto] = [lado(ema100), lado(media20)];
+  const palabra = { 1: "🟢 **alcista**", 0: "⚪ **sin dirección clara**", "-1": "🔴 **bajista**" };
+  const donde = (l) => ({ 1: "por encima", 0: "pegado", "-1": "por debajo" })[l];
+  const conclusion = !fondo || !corto ? "No hay una dirección clara en los dos plazos. Es un día para exigir más antes de entrar." : fondo === corto ? "Los dos plazos apuntan hacia el mismo lado." : "Los dos plazos se contradicen. Suele ser un mercado más difícil.";
+
+  const semana = velas.slice(-5);
+  const mes = velas.slice(-20);
+  const maximo = Math.max(...semana.map((v) => v.h));
+  const minimo = Math.min(...semana.map((v) => v.l));
+  const niveles = [];
+  for (const [valor, nombre] of [
+    [ayer.h, "máximo del último día"], [ayer.l, "mínimo del último día"],
+    [maximo, "máximo de 5 días"], [minimo, "mínimo de 5 días"],
+    [Math.max(...mes.map((v) => v.h)), "máximo de 20 días"], [Math.min(...mes.map((v) => v.l)), "mínimo de 20 días"],
+    [media20, "promedio de 20 días"],
+  ]) {
+    const igual = niveles.find((x) => Math.abs(x.valor - valor) < recorrido * 0.08); // Muy juntos cuentan como una sola zona
+    if (igual) igual.nombres.push(nombre);
+    else niveles.push({ valor, nombres: [nombre] });
+  }
+  const lista = (filtro, orden) => niveles.filter(filtro).sort(orden).slice(0, 3).map((x) => `• **${n(x.valor)}**: ${x.nombres.join(", ").replace(/, ([^,]+)$/, " y $1")}`).join("\n");
+  const arriba = lista((x) => x.valor > precio, (a, b) => a.valor - b.valor);
+  const abajo = lista((x) => x.valor <= precio, (a, b) => b.valor - a.valor);
+
+  const texto = `🗺 **Plan del oro (XAUUSD)**
+${decirDia(local)}, hora de Colombia
+
+💰 **Precio ahora: ${cifra(precio, 2)}** ${flecha(cambio)} frente al último cierre
+
+🧭 **Tendencia**
+• De fondo: ${palabra[fondo]}. El precio está ${donde(fondo)} ${fondo ? "de" : "a"} la EMA de 100 días (${n(ema100)}).
+• De corto plazo: ${palabra[corto]}. Está ${donde(corto)} ${corto ? "del" : "al"} promedio de 20 días (${n(media20)}).
+${conclusion}
+
+🔺 **Zonas arriba**
+${arriba || "• El precio está por encima de todo lo que tocó en 20 días. No hay una referencia cercana."}
+
+🔻 **Zonas abajo**
+${abajo || "• El precio está por debajo de todo lo que tocó en 20 días. No hay una referencia cercana."}
+
+📏 **Movimiento normal:** en las últimas dos semanas el oro recorrió unos **${n(recorrido)} USD** por día. Un stop muy corto puede saltar con puro ruido.
+
+${agenda(fecha)}
+
+📝 **Cómo usar este plan**
+• Marca las zonas en tu gráfico antes de operar.
+• Mira qué hace el precio cuando llegue a una. Puede frenar o romperla.
+• Que el precio toque una zona no es una señal. Las señales llegan aparte, con entrada y stop loss.
+
+__Zonas aproximadas, calculadas con velas diarias de xaus.com. En tu bróker pueden variar unos dólares. Describen lo que ya pasó, no son una recomendación de compra o venta.__`;
+
+  const imagen = await dibujar({ id: "xau", nombre: "🥇 Oro (XAUUSD)", decimales: 2, velas, hoy: { c: precio }, cambio, maximo, minimo });
+  return {
+    contenido: {
+      ...conFormato(texto + `\n\n${CONTACTO}`),
+      foto: IMAGENES + "precios.jpg",
+      ...(imagen && { album: { graficas: [imagen], pie: conFormato(`🗺 **Plan del oro**, ${decirDia(local)}\n\nDesliza para ver la gráfica. Las zonas van en el siguiente mensaje 👇`) } }),
+    },
+    aviso: imagen ? "" : "⚠️ No pude sacar la gráfica del plan del oro. El texto salió completo.",
+  };
+}
+
 // Arma el mensaje de un tema. Devuelve null cuando ese día no hay nada que publicar.
 async function preparar(env, tema, local) {
   if (tema === "saludo") return saludo(local, await amanecer(local).catch(() => ""));
   if (tema === "precios") return mercadoHoy(env, local);
+  if (tema === "plan") return planDelOro(env, local);
+  if (tema === "cierre") {
+    const cierre = await cierreDelDia(env, local);
+    return cierre && { contenido: conFormato(cierre + PIE) };
+  }
   if (tema === "resumen") {
     const resumen = await resumenSemanal(env);
     return resumen && { contenido: conFormato(resumen + PIE) };
@@ -1951,14 +2164,19 @@ const flecha = (cambio) => (Math.abs(cambio) < 0.005 ? "➖ sin cambio" : `${cam
 const porciento = (cambio) => (Math.abs(cambio) < 0.05 ? "sin cambio" : `${cambio > 0 ? "+" : ""}${cambio.toFixed(1)}%`);
 const promedio = (lista) => lista.reduce((suma, x) => suma + x, 0) / lista.length;
 
-// Pide las velas de un mercado y saca las cuentas. Devuelve null si no hay datos confiables.
-async function medir(mercado, local) {
-  let datos;
-  for (let intento = 0; intento < 2 && !datos; intento++) {
+async function pedir(url) {
+  for (let intento = 0; intento < 2; intento++) {
     if (intento) await new Promise((seguir) => setTimeout(seguir, 1500));
-    const respuesta = await fetch(HISTORIAL + mercado.id, { signal: AbortSignal.timeout(8000) }).catch(() => null);
-    datos = respuesta?.ok ? await respuesta.json().catch(() => null) : null;
+    const respuesta = await fetch(url, { signal: AbortSignal.timeout(8000) }).catch(() => null);
+    const datos = respuesta?.ok ? await respuesta.json().catch(() => null) : null;
+    if (datos) return datos;
   }
+  return null;
+}
+
+// Velas diarias de un mercado, en orden. Devuelve null si no hay datos.
+async function velasDe(id, rango) {
+  const datos = await pedir(`${HISTORIAL}${rango}&symbol=${id}`);
   if (!Array.isArray(datos?.points) || datos.data_state?.status === "unavailable") return null;
 
   // Una vela por día. A veces la de hoy llega partida en dos.
@@ -1969,10 +2187,15 @@ async function medir(mercado, local) {
     const vela = dias.get(dia);
     dias.set(dia, vela ? { ...vela, h: Math.max(vela.h, h, c), l: Math.min(vela.l, l, c), c } : { dia, o, h: Math.max(o, h, c), l: Math.min(o, l, c), c });
   }
-  const velas = [...dias.values()].sort((a, b) => (a.dia < b.dia ? -1 : 1));
-  const hoy = velas.at(-1);
+  return [...dias.values()].sort((a, b) => (a.dia < b.dia ? -1 : 1));
+}
+
+// Saca las cuentas de un mercado. Devuelve null si no hay datos confiables.
+async function medir(mercado, local) {
+  const velas = await velasDe(mercado.id, "3mo");
+  const hoy = velas?.at(-1);
   const fecha = fechaDe(local);
-  if (velas.length < 25 || Date.parse(fecha) - Date.parse(hoy.dia) > 4 * DIA) return null;
+  if (!hoy || velas.length < 25 || Date.parse(fecha) - Date.parse(hoy.dia) > 4 * DIA) return null;
 
   const cierres = velas.map((v) => v.c);
   const cambioDesde = (dias) => {
@@ -2210,12 +2433,12 @@ async function publicarConImagen(env, chat, { album, encuesta, ...contenido }) {
   }
 }
 
-async function mostrarSiguiente(env, mensaje) {
+async function mostrarSiguiente(env, mensaje, programa) {
   const ahora = Date.now();
   const proximos = [];
   for (let i = 0; i < 8; i++) {
     const local = enColombia(ahora + i * DIA);
-    for (const [hora, tema] of Object.entries(PROGRAMA[DIAS[local.getUTCDay()]])) {
+    for (const [hora, tema] of Object.entries(programa[DIAS[local.getUTCDay()]])) {
       const momento = new Date(Date.parse(fechaDe(local)) + minutosDe(hora) * MINUTO);
       if (momento.getTime() > enColombia(ahora).getTime() && !proximos.some((p) => p.tema === tema)) proximos.push({ tema, momento });
     }
@@ -2342,12 +2565,58 @@ async function publicarProgramados(ahora, env) {
   }
 }
 
-// Guarda cada cierre publicado para el resumen del domingo.
-async function anotarCierre(env, texto) {
-  const datos = texto.match(/^CIERRE (?:COMPRA |VENTA )?([^\s:]+)[\s\S]*Resultado:? ([+-]?\d+(?:\.\d+)?)R/);
+// Guarda cada señal publicada: los cierres, para el resumen del domingo, y todo, para el cierre del día en el VIP.
+async function anotarSenal(env, texto) {
+  const ahora = Date.now();
+  const guardar = (tipo, clave, metadata, dias) => env.DATOS.put(`${tipo}:${ahora}:${clave}:${crypto.randomUUID().slice(0, 8)}`, "1", { metadata, expirationTtl: dias * 86400 });
+  const abre = texto.match(/^(COMPRA|VENTA) ([A-Z]+)\b[\s\S]*?\nEntrada: ([\d.,]*\d)/);
+  if (abre) return guardar("paso", abre[2], { tipo: "abre", compra: abre[1] === "COMPRA", mercado: abre[2], entrada: abre[3] }, 8);
+  const toca = texto.match(/^([A-Z]+): tocó TP([1-4])(?:[\s\S]*\(entrada ([\d.,]*\d)\))?/);
+  if (toca) return guardar("paso", toca[1], { tipo: "toca", mercado: toca[1], tp: Number(toca[2]), entrada: toca[3] }, 8);
+
+  const datos = texto.match(/^CIERRE (COMPRA |VENTA )?([^\s:]+)(?: de ([\d.,]*\d))?[\s\S]*Resultado:? ([+-]?\d+(?:\.\d+)?)R/);
   if (!datos) return;
-  const cierre = { mercado: datos[1], r: Number(datos[2]) };
-  await env.DATOS.put(`cierre:${Date.now()}:${datos[1]}:${crypto.randomUUID().slice(0, 8)}`, "1", { metadata: cierre, expirationTtl: 40 * 86400 });
+  const [, lado, mercado, entrada, r] = datos;
+  await guardar("cierre", mercado, { mercado, r: Number(r) }, 40);
+  await guardar("paso", mercado, { tipo: "cierra", ...(lado && { compra: lado === "COMPRA " }), mercado, entrada, r: Number(r) }, 8);
+}
+
+// Resultado del día para el VIP. Devuelve null si no hay señales recientes.
+async function cierreDelDia(env, local) {
+  const fecha = fechaDe(local);
+  const { keys } = await env.DATOS.list({ prefix: "paso:" });
+  const pasos = keys.map((k) => ({ ...k.metadata, ms: Number(k.name.split(":")[1]) })).sort((a, b) => a.ms - b.ms);
+  const abiertas = [];
+  const cerradas = [];
+  for (const paso of pasos) {
+    if (paso.tipo === "abre") {
+      abiertas.push({ ...paso });
+      continue;
+    }
+    // Con precio de entrada se sabe cuál es. Sin él, es la última de ese mercado.
+    const cual = abiertas.findLastIndex((x) => x.mercado === paso.mercado && (!paso.entrada || (x.entrada === paso.entrada && (paso.compra === undefined || x.compra === paso.compra))));
+    if (paso.tipo === "toca") {
+      if (cual >= 0) abiertas[cual].tp = paso.tp;
+      continue;
+    }
+    const senal = cual >= 0 ? abiertas.splice(cual, 1)[0] : {};
+    if (fechaDe(enColombia(paso.ms)) === fecha) cerradas.push({ ...paso, compra: paso.compra ?? senal.compra, entrada: paso.entrada || senal.entrada });
+  }
+  const vivas = abiertas.filter((x) => local.getTime() - enColombia(x.ms).getTime() < 4 * DIA);
+  if (!cerradas.length && !vivas.length) return null;
+
+  const signo = (n) => (n > 0 ? "+" : "") + n.toFixed(2) + "R";
+  const nombre = (x) => `${x.compra === undefined ? "📊" : x.compra ? "🟢 Compra" : "🔴 Venta"} ${MERCADOS_SENAL[x.mercado] || x.mercado}${x.entrada ? ` en ${x.entrada}` : ""}`;
+  const total = cerradas.reduce((suma, x) => suma + x.r, 0);
+  return [
+    `🌙 **Cierre del día**\n${decirDia(local)}`,
+    cerradas.length
+      ? `🏁 **Señales cerradas hoy**\n${cerradas.map((x) => `${x.r > 0 ? "✅" : x.r < 0 ? "❌" : "➖"} ${nombre(x)}: **${signo(x.r)}**`).join("\n")}\n\n📊 **Total del día: ${signo(total)}** (ganadas ${cerradas.filter((x) => x.r > 0).length}, perdidas ${cerradas.filter((x) => x.r < 0).length})`
+      : "🏁 Hoy no cerró ninguna señal.",
+    vivas.length && `⏳ **Siguen abiertas**\n${vivas.map((x) => `• ${nombre(x)}: ${x.tp ? `ya tocó Take Profit ${x.tp}` : "todavía no toca el primer take profit"}`).join("\n")}`,
+    "R es lo que se arriesga en cada señal: +1R es ganar lo mismo que arriesgaste y -1R es perderlo.",
+    cerradas.length ? (total < 0 ? "Hoy tocó perder, y también se muestra. Mantén el mismo riesgo mañana: no intentes recuperar." : "Un día no dice si una estrategia es buena. Lo que cuenta es la suma de muchas señales.") : "",
+  ].filter(Boolean).join("\n\n");
 }
 
 async function resumenSemanal(env) {
@@ -2396,7 +2665,7 @@ async function publicarSenal(cuerpo, env) {
       if (!aviso) throw new Error("La alerta llegó vacía.");
       if (!privado && !destino) throw new Error("Todavía no sé cuál es tu canal.");
       await publicarConImagen(env, privado ? dueno : destino, formatoSenal(aviso));
-      if (!privado) await anotarCierre(env, aviso);
+      if (!privado) await anotarSenal(env, aviso);
     } catch (error) {
       await telegram(env, "sendMessage", { chat_id: dueno, text: "❌ Una señal no se pudo publicar. " + error.message + "\n\n" + aviso });
     }
@@ -2565,7 +2834,7 @@ async function publicarSenalPropia(env, id) {
   const publicado = await publicarConImagen(env, destino, contenido);
   if (senal.cerrada) await env.DATOS.delete("senal:" + senal.mercado);
   else await env.DATOS.put("senal:" + senal.mercado, JSON.stringify(senal));
-  await anotarCierre(env, aviso);
+  await anotarSenal(env, aviso);
   return { publicado, destino };
 }
 

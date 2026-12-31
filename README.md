@@ -49,4 +49,6 @@ AVISO CANCELADO XAUUSD: el precio se alejó de la zona
 
 El bot maneja dos canales. Reenvíale un mensaje de cada uno y elige cuál es: el gratis recibe los mensajes diarios y el VIP, las señales. Con `/senales privado`, `/senales vip` o `/senales canal` cambias a dónde van.
 
+El VIP recibe además el plan del oro (6:45 a. m.) y el cierre del día (5:10 p. m.), de lunes a viernes, y una alerta 30 minutos antes de los datos de Estados Unidos. Se cambian en `PROGRAMA_VIP`. Con `/bienvenida` se publica y se fija la guía de los miembros.
+
 El resultado de cada cierre publicado cuenta en el resumen del domingo.
