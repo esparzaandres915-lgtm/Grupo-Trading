@@ -58,6 +58,25 @@ Promociones:
 
 Son educativos y no garantizan ganancias.`;
 
+// Sale los jueves en el canal gratis con imagenes/catalogo.jpg. Si cambias un precio, cámbialo aquí, arriba y en la imagen.
+const VENTA = `🐂 **¿Listo para aprender en serio?**
+
+📘 Curso Básico, empieza desde cero: **70 USD**
+📗 Curso Intermedio, mercado y riesgo: **140 USD**
+📕 Curso Avanzado, arma y prueba tu plan: **200 USD**
+
+🔥 **Llévalos juntos y ahorra:**
+Básico + Intermedio: **180 USD**
+Intermedio + Avanzado: **290 USD**
+Los 3 cursos: **330 USD** (ahorras 80)
+
+🤝 Mentoría uno a uno: **400 USD**
+👑 Señales VIP: **45 USD al mes**, en preventa. Reserva tu cupo.
+
+📲 ¿Quieres uno o no sabes por cuál empezar? Escribe **CURSOS** a @BULLTRADSIGNALS y te ayudo a elegir.
+
+⚠️ Contenido educativo. No es asesoría financiera. Operar tiene riesgo de pérdida.`;
+
 const MENTORIA = "La mentoría uno a uno es personalizada y cuesta 400 USD. Andres te escribe para contarte los detalles y ver si es para ti 🙌";
 
 const VIP = `Las señales VIP abren pronto y costarán 45 USD al mes. Traerán entrada, stop loss y take profit.
@@ -103,13 +122,13 @@ const MAXIMO_IA_POR_DIA = 25; // Respuestas con IA por persona al día
 // ========== LO QUE PUBLICA SOLO ==========
 
 // Qué sale cada día y a qué hora de Colombia. Las horas van en formato de 24 horas y de 5 en 5 minutos.
-// Opciones: "saludo", "precios", "concepto", "mercado", "psicologia", "animo", "encuesta" y "resumen".
+// Opciones: "saludo", "precios", "concepto", "mercado", "psicologia", "animo", "encuesta", "venta" y "resumen".
 // Para quitar un mensaje, borra su parte. Deja {} en un día sin mensajes.
 const PROGRAMA = {
   lunes: { "07:00": "saludo", "09:00": "concepto", "13:00": "precios", "20:00": "psicologia" },
   martes: { "07:00": "saludo", "09:00": "encuesta", "13:00": "precios", "20:00": "psicologia" },
   miercoles: { "07:00": "saludo", "09:00": "mercado", "13:00": "precios", "20:00": "psicologia" },
-  jueves: { "07:00": "saludo", "13:00": "precios", "20:00": "psicologia" },
+  jueves: { "07:00": "saludo", "09:00": "venta", "13:00": "precios", "20:00": "psicologia" },
   viernes: { "07:00": "saludo", "09:00": "concepto", "13:00": "precios", "20:00": "psicologia" },
   sabado: { "09:00": "animo" },
   domingo: { "09:00": "resumen" },
@@ -1775,7 +1794,7 @@ async function decidir(env, texto, ficha) {
     if (numero === "1" || dice(/^\W*velas?\W*$/) || pide(/\bguia\b/, GUIA)) return saludar({ texto: GUIA, guia: true });
     if (numero === "3" || pide(/\bmentorias?\b/, MENTORIA)) return saludar({ texto: MENTORIA, motivo: "le interesa la mentoría" });
     if (numero === "4" || pide(/\bvip\b/, VIP)) return saludar({ texto: VIP, motivo: "quiere reservar cupo en las señales VIP" });
-    if (numero === "2" || pide(/\b(cursos?|precios?|catalogo|cuanto (cuesta|vale)n?)\b/, CURSOS)) return saludar({ texto: CURSOS });
+    if (numero === "2" || dice(/^\W*cursos?\W*$/) || pide(/\b(cursos?|precios?|catalogo|cuanto (cuesta|vale)n?)\b/, CURSOS)) return saludar({ texto: CURSOS });
     if (pide(/\bgrupo\b/, GRUPO)) return saludar({ texto: GRUPO, motivo: "quiere entrar al grupo gratis" });
     if (!ficha.visto) return { texto: BIENVENIDA };
   }
@@ -1877,7 +1896,7 @@ function revisar(idea, texto) {
 const DIAS = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
 const NOMBRES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-const TITULOS = { psicologia: "psicología", animo: "ánimo", encuesta: "encuesta de la semana", concepto: "concepto de trading", resumen: "resultado de las señales", plan: "plan del oro", cierre: "cierre del día" };
+const TITULOS = { psicologia: "psicología", animo: "ánimo", encuesta: "encuesta de la semana", venta: "mensaje de venta", concepto: "concepto de trading", resumen: "resultado de las señales", plan: "plan del oro", cierre: "cierre del día" };
 const MINUTO = 60000;
 const DIA = 1440 * MINUTO;
 const COLOMBIA = 5 * 60 * MINUTO; // Colombia está siempre 5 horas detrás de UTC
@@ -2081,6 +2100,7 @@ __Zonas aproximadas, calculadas con velas diarias de xaus.com. En tu bróker pue
 async function preparar(env, tema, local) {
   if (tema === "saludo") return saludo(local, await amanecer(local, env).catch(() => ""));
   if (tema === "precios") return mercadoHoy(env, local);
+  if (tema === "venta") return { contenido: { ...conFormato(VENTA), foto: IMAGENES + "catalogo.jpg" } };
   if (tema === "plan") return planDelOro(env, local);
   if (tema === "cierre") {
     const cierre = await cierreDelDia(env, local);
