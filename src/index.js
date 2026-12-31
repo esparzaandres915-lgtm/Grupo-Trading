@@ -2314,10 +2314,10 @@ async function publicarProgramados(ahora, env) {
 
 // Guarda cada cierre publicado para el resumen del domingo.
 async function anotarCierre(env, texto) {
-  const datos = texto.match(/^CIERRE ([^\s:]+)[\s\S]*Resultado: ([+-]?\d+(?:\.\d+)?)R/);
+  const datos = texto.match(/^CIERRE (?:COMPRA |VENTA )?([^\s:]+)[\s\S]*Resultado:? ([+-]?\d+(?:\.\d+)?)R/);
   if (!datos) return;
   const cierre = { mercado: datos[1], r: Number(datos[2]) };
-  await env.DATOS.put(`cierre:${Date.now()}:${datos[1]}`, "1", { metadata: cierre, expirationTtl: 40 * 86400 });
+  await env.DATOS.put(`cierre:${Date.now()}:${datos[1]}:${crypto.randomUUID().slice(0, 8)}`, "1", { metadata: cierre, expirationTtl: 40 * 86400 });
 }
 
 async function resumenSemanal(env) {
@@ -2354,43 +2354,58 @@ async function publicarSenal(cuerpo, env) {
 
   const [dueno, canal, destino] = await Promise.all(["dueno", "canal", "senales"].map((dato) => env.DATOS.get(dato)));
   const privado = destino === "privado";
-  try {
-    if (!texto) throw new Error("La alerta llegó vacía.");
-    if (!privado && !canal) throw new Error("Todavía no sé cuál es tu canal.");
-    await publicarConImagen(env, privado ? dueno : canal, formatoSenal(texto));
-    if (!privado) await anotarCierre(env, texto);
-  } catch (error) {
-    await telegram(env, "sendMessage", { chat_id: dueno, text: "❌ Una señal no se pudo publicar. " + error.message + "\n\n" + texto });
+  // Cada aviso va por separado: si uno falla, los demás salen igual.
+  for (const aviso of separarAvisos(texto)) {
+    try {
+      if (!aviso) throw new Error("La alerta llegó vacía.");
+      if (!privado && !canal) throw new Error("Todavía no sé cuál es tu canal.");
+      await publicarConImagen(env, privado ? dueno : canal, formatoSenal(aviso));
+      if (!privado) await anotarCierre(env, aviso);
+    } catch (error) {
+      await telegram(env, "sendMessage", { chat_id: dueno, text: "❌ Una señal no se pudo publicar. " + error.message + "\n\n" + aviso });
+    }
   }
 }
 
+// El indicador de oro puede juntar varios avisos en una alerta: dos entradas, o un take profit y un cierre.
+function separarAvisos(texto) {
+  return texto
+    .replace(/ ?(Solo para demo|Prueba en demo)\./g, "")
+    .split(/\n+(?=(?:COMPRA|VENTA|CIERRE|TP1) [A-Z])/)
+    .map((aviso) => aviso.trim().replace(/^TP1 (\S+) en ([\d.,]*\d)\. /, "$1: tocó TP1 en $2. "));
+}
+
 // Agrega un símbolo, la tarjeta y el aviso. Los precios quedan como los mandó el indicador.
-const MERCADOS_SENAL = { XAUUSD: "ORO (XAUUSD)", XAGUSD: "PLATA (XAGUSD)", BTCUSD: "BITCOIN (BTCUSD)", BTCUSDT: "BITCOIN (BTCUSDT)", ETHUSD: "ETHEREUM (ETHUSD)", EURUSD: "EURO/DÓLAR (EURUSD)" };
+const MERCADOS_SENAL = { XAUUSD: "ORO (XAUUSD)", GOLD: "ORO (GOLD)", XAGUSD: "PLATA (XAGUSD)", BTCUSD: "BITCOIN (BTCUSD)", BTCUSDT: "BITCOIN (BTCUSDT)", ETHUSD: "ETHEREUM (ETHUSD)", EURUSD: "EURO/DÓLAR (EURUSD)" };
 const EMOJI_TP = ["🍼", "🎓", "💼", "👑"]; // Bull bebé, profesor, millonario y supermillonario
 
 function formatoSenal(texto) {
   const entrada = /^(COMPRA|VENTA)\b/.test(texto);
-  const [titulo, ...lineas] = texto.replace(" Solo para demo.", "").replace(/^((?:COMPRA|VENTA|CIERRE)?\s*)([A-Z]{6,7})\b/, (_, antes, mercado) => antes + (MERCADOS_SENAL[mercado] || mercado)).split("\n");
-  const toque = titulo.match(/^(.+): tocó TP([1-4]) en ([\d.,]*\d)(?:\. (Mueve el stop[^:]*: .+))?$/);
-  const cierre = titulo.match(/^CIERRE (.+?): (.+)\. Objetivos tocados: (\d de \d)\. Resultado: ([+-]?[\d.]+)R$/);
+  const [titulo, ...lineas] = texto.replace(/^((?:CIERRE )?(?:COMPRA |VENTA )?)([A-Z]{4,7})\b/, (_, antes, mercado) => antes + (MERCADOS_SENAL[mercado] || mercado)).split("\n");
+  const toque = titulo.match(/^(.+): tocó TP([1-4]) en ([\d.,]*\d)(?:\. (.+))?$/);
+  const cierre = titulo.match(/^CIERRE (.+?): (.+?)(?:\. Objetivos tocados: (\d de \d))?\. Resultado:? ([+-]?[\d.]+)R$/);
 
   let partes;
   if (entrada) {
-    const iconos = [[/^Tipo:/, "🧭"], [/^Entrada:/, "📍"], [/^Stop loss:/, "🛑"], [/^Costo/, "💸"], [/^Cierra/, "⏱"]];
+    const iconos = [[/^Tipo:/, "🧭"], [/^Entrada:/, "📍"], [/^Stop loss:/, "🛑"], [/^(Costo|Riesgo)/, "💸"], [/^Cierra/, "⏱"]];
     const decorar = (linea) => {
       const tp = linea.match(/^TP([1-4]): (.+)$/);
       if (tp) return `${EMOJI_TP[tp[1] - 1]} Take Profit ${tp[1]}: **${tp[2]}**`;
+      const mitad = linea.match(/^TP1 \(cierra la mitad\): (.+)$/);
+      if (mitad) return `${EMOJI_TP[0]} Take Profit 1: **${mitad[1]}** (cierra la mitad)`;
+      const final = linea.match(/^Objetivo final: (.+)$/);
+      if (final) return `${EMOJI_TP[3]} Take Profit final: **${final[1]}**`;
       const icono = iconos.find(([patron]) => patron.test(linea))?.[1];
       return icono ? `${icono} ${linea.replace(/^(Entrada|Stop loss): (.+)$/, "$1: **$2**")}` : linea;
     };
     partes = [`${titulo.startsWith("COMPRA") ? "🟢📈" : "🔴📉"} **${titulo}**`, "", ...lineas.map(decorar)];
   } else if (toque) {
     const [, mercado, numero, precio, consejo] = toque;
-    partes = [`${EMOJI_TP[numero - 1]}🎯 **${mercado}: ¡Take Profit ${numero} tocado!** 🔥`, "", `💰 Precio: **${precio}**`, consejo && `🔒 ${consejo}`, ...lineas];
+    partes = [`${EMOJI_TP[numero - 1]}🎯 **${mercado}: ¡Take Profit ${numero} tocado!** 🔥`, "", `💰 Precio: **${precio}**`, consejo && `${consejo.startsWith("Mueve") ? "🔒" : "✂️"} ${consejo}`, ...lineas];
   } else if (cierre) {
     const [, mercado, motivo, tocados, resultado] = cierre;
     const signo = Number(resultado) > 0 ? "✅" : Number(resultado) < 0 ? "❌" : "➖";
-    partes = [`🏁 **CIERRE ${mercado}**`, "", `📌 ${motivo.replace(/\bTP([1-4])\b/g, "Take Profit $1")}`, `🎯 Take Profits tocados: ${tocados}`, `${signo} Resultado: **${resultado}R** (veces lo que se arriesgó)`, ...lineas];
+    partes = [`🏁 **CIERRE ${mercado}**`, "", `📌 ${motivo[0].toUpperCase()}${motivo.slice(1).replace(/\bTP([1-4])\b/g, "Take Profit $1").replace("objetivo final", "Take Profit final")}`, tocados && `🎯 Take Profits tocados: ${tocados}`, `${signo} Resultado: **${resultado}R** (veces lo que se arriesgó)`, ...lineas];
   } else {
     partes = [`${titulo.startsWith("CIERRE") ? "🏁" : "📊"} ${titulo.replace(/\bTP([1-4])\b/g, "Take Profit $1")}`, ...lineas];
   }
@@ -2511,9 +2526,9 @@ async function publicarSenalPropia(env, canal, id) {
 function tarjeta(texto) {
   const takeProfit = texto.match(/tocó TP([1-4])/)?.[1];
   if (takeProfit) return "tp" + takeProfit;
-  const resultado = texto.match(/^CIERRE [\s\S]*Resultado: ([+-]?\d+(?:\.\d+)?)R/)?.[1];
+  const resultado = texto.match(/^CIERRE [\s\S]*Resultado:? ([+-]?\d+(?:\.\d+)?)R/)?.[1];
   if (resultado === undefined) return "";
-  if (/Objetivos tocados: ([1-4]) de \1/.test(texto)) return "tp4";
+  if (/Objetivos tocados: ([1-4]) de \1|llegó al objetivo final/.test(texto)) return "tp4";
   return Number(resultado) > 0 ? "ganada" : Number(resultado) < 0 ? "perdida" : "neutra";
 }
 
