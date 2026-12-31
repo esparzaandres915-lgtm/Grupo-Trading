@@ -1960,7 +1960,7 @@ ${porque}
 // A las 6:00 a. m. se anota el precio de XAUUSD, para comparar los dos a la misma hora y corregir las zonas.
 async function anotarPrecio(ahora, env) {
   const local = enColombia(ahora);
-  if (local.getUTCHours() !== 6 || local.getUTCMinutes() !== 0 || !(await env.DATOS.get("vip"))) return;
+  if (local.getUTCHours() !== 6 || local.getUTCMinutes() !== 0 ) return;
   const precio = await oroAhora();
   if (precio) await env.DATOS.put("oro:base", JSON.stringify({ ms: ahora, precio }), { expirationTtl: 5 * 86400 });
 }
@@ -1975,24 +1975,37 @@ async function oroAhora() {
 async function diferenciaOro(env, precio) {
   const [base, horas] = await Promise.all([env.DATOS.get("oro:base", "json"), pedir(HORAS)]);
   const velas = (horas?.points || []).filter((v) => v.c > 0);
-  if (!velas.length) return null;
+  if (!velas.length || !precio) return null;
   const misma = base && velas.find((v) => v.t * 1000 === base.ms - 60 * MINUTO); // La vela que cerró a esa hora
   const ultima = velas.at(-1);
   if (!misma && Date.now() - ultima.t * 1000 > 90 * MINUTO) return null;
   const diferencia = misma ? base.precio - misma.c : precio - ultima.c;
-  return Math.abs(diferencia) < precio * 0.015 ? diferencia : null;
+  return Math.abs(diferencia) < precio * 0.015 ? { diferencia, velas } : null;
+}
+
+const correr = (velas, diferencia) => velas.map((v) => ({ ...v, o: v.o + diferencia, h: v.h + diferencia, l: v.l + diferencia, c: v.c + diferencia }));
+
+// Pasa las velas de futuros al precio de XAUUSD y arma la de hoy con las de una hora. Devuelve null si no se puede.
+async function comoXauusd(env, velas, fecha) {
+  const precio = await oroAhora();
+  const ajuste = await diferenciaOro(env, precio);
+  if (!ajuste) return null;
+  const horas = correr(ajuste.velas.filter((v) => v.o > 0 && fechaDe(new Date(v.t * 1000 + 120 * MINUTO)) === fecha), ajuste.diferencia);
+  const listas = correr(velas.filter((v) => v.dia < fecha), ajuste.diferencia);
+  if (horas.length) listas.push({ dia: fecha, o: horas[0].o, h: Math.max(precio, ...horas.map((v) => v.h)), l: Math.min(precio, ...horas.map((v) => v.l)), c: precio });
+  return listas;
 }
 
 async function planDelOro(env, local) {
   const fecha = fechaDe(local);
   if (CERRADO.includes(fecha)) return null;
   const [velasFuturo, precio] = await Promise.all([velasDe("xau", "1y"), oroAhora()]);
-  const diferencia = precio && (await diferenciaOro(env, precio));
+  const ajuste = await diferenciaOro(env, precio);
   const cerradas = (velasFuturo || []).filter((v) => v.dia < fecha);
-  if (!precio || diferencia === null || cerradas.length < 120 || Date.parse(fecha) - Date.parse(cerradas.at(-1).dia) > 5 * DIA) {
+  if (!ajuste || cerradas.length < 120 || Date.parse(fecha) - Date.parse(cerradas.at(-1).dia) > 5 * DIA) {
     throw new Error("Hoy no hay datos confiables del oro, así que preferí no publicar el plan.");
   }
-  const velas = cerradas.map((v) => ({ dia: v.dia, o: v.o + diferencia, h: v.h + diferencia, l: v.l + diferencia, c: v.c + diferencia }));
+  const velas = correr(cerradas, ajuste.diferencia);
   const ayer = velas.at(-1);
   const cambio = (precio / ayer.c - 1) * 100;
   if (Math.abs(cambio) > 8) throw new Error("El precio del oro cambió demasiado y puede ser un error. No publiqué el plan.");
@@ -2066,7 +2079,7 @@ __Zonas aproximadas, calculadas con velas diarias de xaus.com. En tu bróker pue
 
 // Arma el mensaje de un tema. Devuelve null cuando ese día no hay nada que publicar.
 async function preparar(env, tema, local) {
-  if (tema === "saludo") return saludo(local, await amanecer(local).catch(() => ""));
+  if (tema === "saludo") return saludo(local, await amanecer(local, env).catch(() => ""));
   if (tema === "precios") return mercadoHoy(env, local);
   if (tema === "plan") return planDelOro(env, local);
   if (tema === "cierre") {
@@ -2191,10 +2204,15 @@ async function velasDe(id, rango) {
 }
 
 // Saca las cuentas de un mercado. Devuelve null si no hay datos confiables.
-async function medir(mercado, local) {
-  const velas = await velasDe(mercado.id, "3mo");
-  const hoy = velas?.at(-1);
+async function medir(mercado, local, env) {
   const fecha = fechaDe(local);
+  let velas = await velasDe(mercado.id, "3mo");
+  if (velas && mercado.id === "xau") {
+    const reales = await comoXauusd(env, velas, fecha);
+    if (reales) velas = reales;
+    else mercado = { ...mercado, nombre: "🥇 Oro (futuros)" }; // Sin corrección, se dice que es el precio de futuros
+  }
+  const hoy = velas?.at(-1);
   if (!hoy || velas.length < 25 || Date.parse(fecha) - Date.parse(hoy.dia) > 4 * DIA) return null;
 
   const cierres = velas.map((v) => v.c);
@@ -2221,9 +2239,9 @@ async function medir(mercado, local) {
 }
 
 // Resumen corto para el saludo de la mañana. Si no hay datos, el saludo sale sin él.
-async function amanecer(local) {
+async function amanecer(local, env) {
   if (CERRADO.includes(fechaDe(local))) return "";
-  const listos = (await Promise.all(MERCADOS.filter((m) => m.principal).map((m) => medir(m, local)))).filter((m) => m && !m.raro);
+  const listos = (await Promise.all(MERCADOS.filter((m) => m.principal).map((m) => medir(m, local, env)))).filter((m) => m && !m.raro);
   if (!listos.length) return "";
   return `🌎 **Cómo amanece el mercado**\n${listos.map((m) => `• ${m.nombre}: **${cifra(m.hoy.c, m.decimales)}** ${flecha(m.cambio)}`).join("\n")}\n__Cambio frente al cierre anterior; en bitcoin, en el día. Fuente: xaus.com.__\n\n`;
 }
@@ -2231,7 +2249,7 @@ async function amanecer(local) {
 async function mercadoHoy(env, local) {
   const fecha = fechaDe(local);
   if (CERRADO.includes(fecha)) return null;
-  const medidos = await Promise.all(MERCADOS.map((m) => medir(m, local)));
+  const medidos = await Promise.all(MERCADOS.map((m) => medir(m, local, env)));
   const listos = medidos.filter((m) => m && !m.raro);
   const principales = listos.filter((m) => m.principal);
   if (!principales.length) return precios(env, local); // Sin historial, sale el mensaje corto
