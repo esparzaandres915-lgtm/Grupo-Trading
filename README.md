@@ -47,4 +47,6 @@ Atentos hasta las 10:30 (hora Colombia)
 AVISO CANCELADO XAUUSD: el precio se alejó de la zona
 ```
 
-El resultado de cada cierre publicado en el canal cuenta en el resumen del domingo.
+El bot maneja dos canales. Reenvíale un mensaje de cada uno y elige cuál es: el gratis recibe los mensajes diarios y el VIP, las señales. Con `/senales privado`, `/senales vip` o `/senales canal` cambias a dónde van.
+
+El resultado de cada cierre publicado cuenta en el resumen del domingo.

@@ -1260,7 +1260,11 @@ Mensajes que salen solos:
 Señales:
 /senal compra oro 100 sl 98 tp 101 102 103 104: armo la señal con tus precios, te la muestro y la publicas con un botón. Puedes ponerla en la foto de tu gráfico.
 /senal tp1, /senal sl o /senal cierre 101.5: aviso cómo va la que está abierta.
-Las automáticas de TradingView: /senales privado: te llegan solo a ti. /senales canal: salen en el canal.
+Las automáticas de TradingView: /senales privado: te llegan solo a ti. /senales vip: salen en el VIP. /senales canal: salen en el gratis.
+
+Canal VIP:
+Reenvíame un mensaje del VIP y toca "Mi canal VIP". Desde ahí, las señales salen solo en el VIP y los mensajes diarios siguen en el gratis.
+/vip y tu texto: lo publico tal cual en el VIP.
 
 Para cambiar la guía, mándame el PDF nuevo. Para cambiar de canal, reenvíame un mensaje de ese canal.
 /ayuda: muestra este mensaje.`;
@@ -1358,12 +1362,17 @@ async function faltantes(env) {
 async function atenderMensaje(mensaje, env) {
   const origen = mensaje.forward_origin;
   if (origen?.type === "channel") {
-    const actual = await env.DATOS.get("canal");
-    if (actual && actual !== String(origen.chat.id)) {
-      await responder(env, mensaje, `Ese mensaje es de "${origen.chat.title}", que no es tu canal actual. ¿Quieres publicar ahí desde ahora?`, [[boton("Sí, cambiar de canal", "canal:" + origen.chat.id)]]);
+    const [actual, vip] = await Promise.all([env.DATOS.get("canal"), env.DATOS.get("vip")]);
+    const id = String(origen.chat.id);
+    if (id === actual || id === vip) {
+      await responder(env, mensaje, id === vip ? `👑 "${origen.chat.title}" ya es tu canal VIP.` : `✅ Ya publico los mensajes en "${origen.chat.title}".`);
       return;
     }
-    await env.DATOS.put("canal", String(origen.chat.id));
+    if (actual || /vip/i.test(origen.chat.title)) {
+      await responder(env, mensaje, `¿Qué canal es "${origen.chat.title}"?`, [[boton("👑 Mi canal VIP, solo señales", "vip:" + id)], [boton("📢 Mi canal gratis, mensajes diarios", "canal:" + id)]]);
+      return;
+    }
+    await env.DATOS.put("canal", id);
     await responder(env, mensaje, `✅ Voy a publicar en "${origen.chat.title}".`);
     return;
   }
@@ -1406,9 +1415,11 @@ async function atenderMensaje(mensaje, env) {
   }
   if (orden === "senales") {
     const destino = texto.toLowerCase();
-    if (destino !== "privado" && destino !== "canal") throw new Error("Escribe /senales privado o /senales canal.");
+    const respuestas = { privado: "✅ Las señales de TradingView te llegarán solo a ti.", vip: "✅ Las señales saldrán en el canal VIP.", canal: "✅ Las señales saldrán en el canal gratis." };
+    if (!Object.hasOwn(respuestas, destino)) throw new Error("Escribe /senales privado, /senales vip o /senales canal.");
+    if (destino === "vip" && !(await env.DATOS.get("vip"))) throw new Error("Todavía no sé cuál es tu canal VIP. Reenvíame un mensaje de él.");
     await env.DATOS.put("senales", destino);
-    await responder(env, mensaje, destino === "privado" ? "✅ Las señales te llegarán solo a ti." : "✅ Las señales saldrán en el canal.");
+    await responder(env, mensaje, respuestas[destino]);
     return;
   }
   if (orden === "probar") {
@@ -1422,17 +1433,25 @@ async function atenderMensaje(mensaje, env) {
     await mostrarProgramados(env, mensaje);
     return;
   }
-  if (orden && !["borrador", "exacto", "programar", "senal", "señal"].includes(orden)) {
+  if (orden === "vip") {
+    const vip = await env.DATOS.get("vip");
+    if (!vip) throw new Error("Todavía no sé cuál es tu canal VIP. Reenvíame un mensaje de él.");
+    if (!texto) throw new Error("Escribe el mensaje después de /vip y lo publico tal cual en el canal VIP.");
+    const publicado = await enviar(env, vip, { texto, ...archivoDe(mensaje) });
+    await responder(env, mensaje, "✅ Publicado en el VIP.", [[boton("🗑 Borrar", `borrar:${publicado.message_id}:${vip}`)]]);
+    return;
+  }
+  if (orden === "senal" || orden === "señal") {
+    await prepararSenal(env, mensaje, texto);
+    return;
+  }
+  if (orden && !["borrador", "exacto", "programar"].includes(orden)) {
     await responder(env, mensaje, "No conozco esa orden.\n\n" + AYUDA);
     return;
   }
   const canal = await env.DATOS.get("canal");
   if (!canal) {
     await responder(env, mensaje, "Todavía no sé cuál es tu canal. Reenvíame un mensaje de él.");
-    return;
-  }
-  if (orden === "senal" || orden === "señal") {
-    await prepararSenal(env, mensaje, texto);
     return;
   }
   if (orden === "programar") {
@@ -1470,7 +1489,7 @@ async function atenderBoton(toque, env) {
   await telegram(env, "answerCallbackQuery", { callback_query_id: toque.id });
   const control = toque.message; // El mensaje del bot que tiene los botones
   const original = control.reply_to_message; // La idea que escribió el dueño
-  const [accion, id] = toque.data.split(":");
+  const [accion, id, chat] = toque.data.split(":");
   const canal = await env.DATOS.get("canal");
   const quitarBotones = () => telegram(env, "editMessageReplyMarkup", { chat_id: control.chat.id, message_id: control.message_id });
 
@@ -1483,8 +1502,19 @@ async function atenderBoton(toque, env) {
 
   if (accion === "canal") {
     await env.DATOS.put("canal", id);
+    if ((await env.DATOS.get("vip")) === id) await env.DATOS.delete("vip");
     await quitarBotones();
-    await responder(env, control, "✅ Desde ahora publico en ese canal.");
+    await responder(env, control, "✅ Desde ahora publico los mensajes diarios en ese canal.");
+    return;
+  }
+
+  if (accion === "vip") {
+    await env.DATOS.put("vip", id);
+    if (canal === id) await env.DATOS.delete("canal");
+    const privado = (await env.DATOS.get("senales")) === "privado";
+    if (!privado) await env.DATOS.delete("senales"); // Sin elección, las señales van al VIP
+    await quitarBotones();
+    await responder(env, control, "👑 Guardé tu canal VIP. Los mensajes diarios siguen en el canal gratis.\n\n" + (privado ? "Las señales de TradingView todavía te llegan solo a ti. Cuando quieras que salgan en el VIP, escribe /senales vip." : "Las señales saldrán solo en el VIP."));
     return;
   }
 
@@ -1502,8 +1532,8 @@ async function atenderBoton(toque, env) {
 
   if (accion === "senal") {
     await quitarBotones();
-    const publicado = await publicarSenalPropia(env, canal, id);
-    await responder(env, control, "✅ Señal publicada.", [[boton("🗑 Borrar", "borrar:" + publicado.message_id)]]);
+    const { publicado, destino } = await publicarSenalPropia(env, id);
+    await responder(env, control, "✅ Señal publicada.", [[boton("🗑 Borrar", `borrar:${publicado.message_id}:${destino}`)]]);
     return;
   }
 
@@ -1513,7 +1543,7 @@ async function atenderBoton(toque, env) {
   }
 
   if (accion === "borrar") {
-    await telegram(env, "deleteMessage", { chat_id: canal, message_id: Number(id) });
+    await telegram(env, "deleteMessage", { chat_id: chat || canal, message_id: Number(id) });
     await quitarBotones();
     await responder(env, control, "🗑 Borrado del canal.");
     return;
@@ -2339,10 +2369,17 @@ async function resumenSemanal(env) {
 ${detalle}
 R es lo que se arriesga en cada señal: +1R es ganar lo mismo que arriesgaste y -1R es perderlo.
 
-Son las señales publicadas en este canal. Lo que pasó esta semana no garantiza la próxima.`;
+Son todas las señales que publicamos en BullTrade. Lo que pasó esta semana no garantiza la próxima.`;
 }
 
 // ---------- Señales de TradingView ----------
+
+// Si hay canal VIP, las señales van ahí. /senales canal las manda al gratis y /senales privado, solo al dueño.
+async function canalDeSenales(env) {
+  const [canal, vip, eleccion] = await Promise.all(["canal", "vip", "senales"].map((dato) => env.DATOS.get(dato)));
+  const alVip = Boolean(vip) && eleccion !== "canal";
+  return { destino: alVip ? vip : canal, vip: alVip, privado: eleccion === "privado" };
+}
 
 async function publicarSenal(cuerpo, env) {
   // Con "Chat ID" en el indicador llega {"chat_id": ..., "text": ...}. Sin él, llega solo el texto.
@@ -2352,14 +2389,13 @@ async function publicarSenal(cuerpo, env) {
     if (typeof datos?.text === "string") texto = datos.text.trim();
   } catch {}
 
-  const [dueno, canal, destino] = await Promise.all(["dueno", "canal", "senales"].map((dato) => env.DATOS.get(dato)));
-  const privado = destino === "privado";
+  const [dueno, { destino, privado }] = await Promise.all([env.DATOS.get("dueno"), canalDeSenales(env)]);
   // Cada aviso va por separado: si uno falla, los demás salen igual.
   for (const aviso of separarAvisos(texto)) {
     try {
       if (!aviso) throw new Error("La alerta llegó vacía.");
-      if (!privado && !canal) throw new Error("Todavía no sé cuál es tu canal.");
-      await publicarConImagen(env, privado ? dueno : canal, formatoSenal(aviso));
+      if (!privado && !destino) throw new Error("Todavía no sé cuál es tu canal.");
+      await publicarConImagen(env, privado ? dueno : destino, formatoSenal(aviso));
       if (!privado) await anotarCierre(env, aviso);
     } catch (error) {
       await telegram(env, "sendMessage", { chat_id: dueno, text: "❌ Una señal no se pudo publicar. " + error.message + "\n\n" + aviso });
@@ -2481,6 +2517,8 @@ async function buscarSenal(env, texto) {
 
 // Prepara la señal o su avance y la muestra al dueño. Solo se publica cuando toca el botón.
 async function prepararSenal(env, mensaje, crudo) {
+  const { destino, vip } = await canalDeSenales(env);
+  if (!destino) throw new Error("Todavía no sé cuál es tu canal. Reenvíame un mensaje de él.");
   const texto = crudo.trim().toLowerCase().replace(/take\s*profit/g, "tp").replace(/stop\s*loss/g, "sl");
   if (!texto) throw new Error(EJEMPLO_SENAL);
   let senal, aviso;
@@ -2514,21 +2552,21 @@ async function prepararSenal(env, mensaje, crudo) {
   const contenido = { ...formatoSenal(aviso), ...archivoDe(mensaje) };
   if (contenido.video) delete contenido.foto;
   const id = String(mensaje.message_id);
-  await env.DATOS.put("porpublicar:" + id, JSON.stringify({ senal, aviso, contenido }), { expirationTtl: 86400 });
+  await env.DATOS.put("porpublicar:" + id, JSON.stringify({ senal, aviso, contenido, destino }), { expirationTtl: 86400 });
   if (nota) await responder(env, mensaje, nota);
-  await enviar(env, mensaje.chat.id, contenido, { reply_markup: { inline_keyboard: [[boton("✅ Publicar en el canal", "senal:" + id)], [boton("❌ Descartar", "descartar")]] } });
+  await enviar(env, mensaje.chat.id, contenido, { reply_markup: { inline_keyboard: [[boton(vip ? "✅ Publicar en el VIP 👑" : "✅ Publicar en el canal", "senal:" + id)], [boton("❌ Descartar", "descartar")]] } });
 }
 
-async function publicarSenalPropia(env, canal, id) {
+async function publicarSenalPropia(env, id) {
   const guardada = await env.DATOS.get("porpublicar:" + id, "json");
   if (!guardada) throw new Error("Esa señal ya se publicó o venció. Escríbela otra vez.");
   await env.DATOS.delete("porpublicar:" + id);
-  const { senal, aviso, contenido } = guardada;
-  const publicado = await publicarConImagen(env, canal, contenido);
+  const { senal, aviso, contenido, destino } = guardada;
+  const publicado = await publicarConImagen(env, destino, contenido);
   if (senal.cerrada) await env.DATOS.delete("senal:" + senal.mercado);
   else await env.DATOS.put("senal:" + senal.mercado, JSON.stringify(senal));
   await anotarCierre(env, aviso);
-  return publicado;
+  return { publicado, destino };
 }
 
 // Cada Take Profit y cada cierre lleva su tarjeta, también cuando la señal pierde.
