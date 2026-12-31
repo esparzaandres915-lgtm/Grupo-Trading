@@ -2407,7 +2407,7 @@ async function publicarSenal(cuerpo, env) {
 function separarAvisos(texto) {
   return texto
     .replace(/ ?(Solo para demo|Prueba en demo)\./g, "")
-    .split(/\n+(?=(?:COMPRA|VENTA|CIERRE|AVISO|TP1) [A-Z])/)
+    .split(/\n+(?=(?:COMPRA|VENTA|CIERRE|AVISO|TP1) [A-Z]|[A-Z]{4,7}: tocó TP)/)
     .map((aviso) => aviso.trim().replace(/^TP1 (\S+) en ([\d.,]*\d)\. /, "$1: tocó TP1 en $2. "));
 }
 
