@@ -297,6 +297,7 @@ Lee esto antes de tomar tu primera señal. Son dos minutos.
 • **Plan del oro**, de lunes a viernes en la mañana: tendencia, zonas y noticias.
 • **Señales** con entrada, stop loss y take profits.
 • **Alerta de noticias** ${MINUTOS_ANTES_DE_NOTICIA} minutos antes de los datos de Estados Unidos que más mueven el oro.
+• **Resultado de las noticias** poco después de salir: inflación, empleo, economía y tasas de interés.
 • **Lecciones, retos y manejo del riesgo** todos los días.
 • **El oro a mitad del día**, con gráfica.
 • **Cierre del día** con el resultado de las señales, ganen o pierdan.
@@ -399,27 +400,27 @@ const PLANES = {
 const EEUU = "America/New_York";
 const CALENDARIO = [
   {
-    nombre: "empleo de Estados Unidos (NFP)",
+    nombre: "empleo de Estados Unidos (NFP)", resultados: ["empleo"],
     porque: "Muestra cuántos empleos se crearon. Cambia lo que el mercado espera de las tasas, y eso mueve el dólar y el oro.", hora: "08:30", zona: EEUU,
     fechas: ["2027-01-08", "2027-02-05", "2027-03-05", "2027-04-02", "2027-05-07", "2027-06-04", "2027-07-02", "2027-08-06", "2027-09-03", "2027-10-08", "2027-11-05", "2027-12-03"],
   },
   {
-    nombre: "inflación de Estados Unidos (IPC)",
+    nombre: "inflación de Estados Unidos (IPC)", resultados: ["ipc"],
     porque: "Muestra cuánto suben los precios. Influye en lo que hará la Reserva Federal con las tasas, y por eso mueve el dólar y el oro.", hora: "08:30", zona: EEUU,
     fechas: ["2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13", "2027-05-12", "2027-06-10", "2027-07-14", "2027-08-11", "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10"],
   },
   {
-    nombre: "PIB e inflación PCE de Estados Unidos",
+    nombre: "PIB e inflación PCE de Estados Unidos", resultados: ["pib", "pce"],
     porque: "Muestra cómo va la economía, junto con la medida de inflación que más sigue la Reserva Federal.", hora: "08:30", zona: EEUU,
     fechas: ["2027-01-28", "2027-02-25", "2027-03-31", "2027-04-29", "2027-05-27", "2027-06-25", "2027-07-29", "2027-08-25", "2027-09-30", "2027-10-28", "2027-11-24", "2027-12-22"],
   },
   {
-    nombre: "decisión de tasas de la Reserva Federal",
+    nombre: "decisión de tasas de la Reserva Federal", resultados: ["fed"],
     porque: "Define las tasas de Estados Unidos. Media hora después suele hablar su presidente, y ahí puede venir otro movimiento fuerte.", hora: "14:00", zona: EEUU,
     fechas: ["2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-11-17"],
   },
   {
-    nombre: "decisión de tasas del Banco Central Europeo", hora: "14:15", zona: "Europe/Berlin",
+    nombre: "decisión de tasas del Banco Central Europeo", resultados: ["bce"], hora: "14:15", zona: "Europe/Berlin",
     fechas: ["2027-02-04", "2027-03-18", "2027-04-29", "2027-06-10", "2027-07-22", "2027-09-09", "2027-10-28", "2027-12-16"],
   },
 ];
@@ -2095,6 +2096,7 @@ Todo sirve también con una foto o un video: pon el comando en el texto de la fo
 
 🔁 LO QUE SALE SOLO
 /siguiente: lo próximo del gratis. /siguiente vip: lo próximo del VIP.
+/noticias: las últimas noticias oficiales, solo para ti.
 /mensajes apagar o /mensajes encender.
 /bienvenida: la guía de los miembros, para fijarla en el VIP.
 
@@ -2120,6 +2122,7 @@ const MENU = [
   ["borrador", "Ver tu idea antes de publicarla"],
   ["exacto", "Publicar sin cambiar nada"],
   ["siguiente", "Lo próximo que sale solo"],
+  ["noticias", "Ver las últimas noticias oficiales"],
   ["canales", "Ver si tus canales están conectados"],
   ["mensajes", "Apagar o encender lo que sale solo"],
   ["bienvenida", "Guía para fijar en el VIP"],
@@ -2290,7 +2293,13 @@ async function atenderMensaje(mensaje, env) {
     return;
   }
   if (orden === "bienvenida") {
-    await enviar(env, mensaje.chat.id, conFormato(BIENVENIDA_VIP + `\n\n${CONTACTO}`), { reply_markup: { inline_keyboard: [[boton("📌 Publicar y fijar en el VIP", "bienvenida")], [boton("❌ Ahora no", "descartar")]] } });
+    await enviar(env, mensaje.chat.id, { ...conFormato(BIENVENIDA_VIP + `\n\n${CONTACTO}`), foto: IMAGENES + "vip-bienvenida.jpg" }, { reply_markup: { inline_keyboard: [[boton("📌 Publicar y fijar en el VIP", "bienvenida")], [boton("❌ Ahora no", "descartar")]] } });
+    return;
+  }
+  if (orden === "noticias") {
+    await responder(env, mensaje, "📰 Busco lo último que publicó cada fuente oficial. Solo lo ves tú.");
+    const fallas = await mostrarNoticias(env, mensaje.chat.id);
+    await responder(env, mensaje, fallas.length ? `⚠️ No pude leer: ${fallas.join(", ")}. Mándale esto a Claude para que lo revise.` : "✅ Pude leer todas las fuentes. Cuando salga un dato nuevo, lo publico solo en el VIP.");
     return;
   }
   if (orden === "siguiente") {
@@ -2414,7 +2423,7 @@ async function atenderBoton(toque, env) {
     const vip = await env.DATOS.get("vip");
     if (!vip) throw new Error(SIN_CONECTAR.vip);
     await quitarBotones();
-    const publicado = await enviar(env, vip, conFormato(BIENVENIDA_VIP + `\n\n${CONTACTO}`));
+    const publicado = await publicarConImagen(env, vip, { ...conFormato(BIENVENIDA_VIP + `\n\n${CONTACTO}`), foto: IMAGENES + "vip-bienvenida.jpg" });
     const fijado = await telegram(env, "pinChatMessage", { chat_id: vip, message_id: publicado.message_id, disable_notification: true }).catch(() => null);
     await responder(env, control, fijado ? "📌 Publicada y fijada en el VIP." : "✅ Publicada en el VIP, pero no pude fijarla. Fíjala tú: mantén presionado el mensaje y toca Fijar. Para que yo pueda, dame permiso de editar mensajes en los administradores del canal.", [[boton("🗑 Borrar", `borrar:${publicado.message_id}:${vip}`)]]);
     return;
@@ -2875,7 +2884,7 @@ const decirHora = (local) => `${local.getUTCHours() % 12 || 12}:${String(local.g
 const minutosDe = (hora) => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3));
 
 async function revisarHorario(ahora, env) {
-  await Promise.all([publicarProgramados(ahora, env), publicarDelDia(ahora, env, PROGRAMA, "canal"), publicarDelDia(ahora, env, PROGRAMA_VIP, "vip"), avisarNoticia(ahora, env), anotarPrecio(ahora, env)]);
+  await Promise.all([publicarProgramados(ahora, env), publicarDelDia(ahora, env, PROGRAMA, "canal"), publicarDelDia(ahora, env, PROGRAMA_VIP, "vip"), avisarNoticia(ahora, env), publicarNoticias(ahora, env), anotarPrecio(ahora, env)]);
 }
 
 async function publicarDelDia(ahora, env, programa, destino) {
@@ -2920,7 +2929,9 @@ async function avisarNoticia(ahora, env) {
   if (!dueno || !vip || mensajes === "no" || hecho) return;
   await env.DATOS.put(marca, "si", { expirationTtl: 2 * 86400 });
   try {
-    await enviar(env, vip, noticia(cerca, ahora));
+    await publicarConImagen(env, vip, { ...noticia(cerca, ahora), foto: IMAGENES + "vip-noticia.jpg" });
+    const precio = await oroAhora(); // Para comparar cuando salga el resultado
+    if (precio) await env.DATOS.put("oro:antes:" + fecha, String(precio), { expirationTtl: 86400 });
   } catch (error) {
     await telegram(env, "sendMessage", { chat_id: dueno, text: "❌ No pude publicar la alerta de noticias en el VIP. " + error.message });
   }
@@ -2979,6 +2990,256 @@ async function comoXauusd(env, velas, fecha) {
   const listas = correr(velas.filter((v) => v.dia < fecha), ajuste.diferencia);
   if (horas.length) listas.push({ dia: fecha, o: horas[0].o, h: Math.max(precio, ...horas.map((v) => v.h)), l: Math.min(precio, ...horas.map((v) => v.l)), c: precio });
   return listas;
+}
+
+// ---------- Noticias del mercado ----------
+
+// Todo sale de los organismos oficiales. Aquí no escribe la IA: si el texto no se entiende, no se publica y se le avisa al dueño.
+const MESES_INGLES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const TRIMESTRES = { first: "primer", second: "segundo", third: "tercer", fourth: "cuarto" };
+const SUBE = "rose|increased|advanced|edged up|grew|up";
+const BAJA = "fell|decreased|declined|dropped|edged down|contracted|down";
+const MINUTOS_DE_NOTICIA = 180; // Hasta cuándo se busca el resultado después de la hora oficial
+
+const enEspanol = (mes) => MESES[MESES_INGLES.indexOf(mes)];
+const conSigno = (valor, decimales = 1) => (valor > 0 ? "+" : "") + valor.toFixed(decimales) + "%";
+const limpiar = (html) => html.replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/[\u2010-\u2015]|&ndash;|&#8211;/g, "-").replace(/\s+/g, " ").replace(/ ([.,])/g, "$1");
+
+async function leerPagina(url) {
+  const respuesta = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (compatible; BullTradeBot/1.0)" }, signal: AbortSignal.timeout(8000) }).catch(() => null);
+  return respuesta?.ok ? respuesta.text().catch(() => null) : null;
+}
+// Solo mira el comienzo de la lista, donde está lo más nuevo.
+function entradas(xml, cuantas = 6) {
+  const lista = [];
+  for (const [bloque] of xml.slice(0, 40000).matchAll(/<(item|entry)\b[\s\S]*?<\/\1>/g)) {
+    const dato = (etiqueta) => (bloque.match(new RegExp(`<${etiqueta}[^>]*>([\\s\\S]*?)</${etiqueta}>`))?.[1] || "").replace(/<!\[CDATA\[|\]\]>/g, "").trim();
+    const enlace = (bloque.match(/<link href="([^"]+)"/)?.[1] || dato("link")).replace(/^(?!https?:)/, "https://").replace(/([a-z])\/\/press/, "$1/press");
+    lista.push({ titulo: dato("title"), enlace, texto: limpiar(dato("content") || dato("description")), ms: Date.parse(dato("published") || dato("pubDate")) });
+    if (lista.length === cuantas) break;
+  }
+  return lista;
+}
+// Devuelve el porcentaje con su signo, o null si la frase no está.
+function porcentaje(texto, antes) {
+  const m = texto.match(new RegExp(`${antes}\\s*(?:also )?(?:(${SUBE})|(${BAJA})|was unchanged|were unchanged)(?: (?:by|at an annual rate of))?(?: (\\d*\\.?\\d+) percent)?`));
+  if (!m) return null;
+  if (!m[1] && !m[2]) return 0;
+  return m[3] ? Number(m[3]) * (m[2] ? -1 : 1) : null;
+}
+const fraccion = (texto) => texto.split("-").reduce((suma, parte) => suma + (parte.includes("/") ? parte.split("/")[0] / parte.split("/")[1] : Number(parte)), 0);
+
+function leerInflacion({ texto }) {
+  const mes = enEspanol(texto.match(/^In (\w+)/)?.[1]);
+  const [general, resto] = texto.split(/less food and energy/);
+  const mensual = porcentaje(general, "All Urban Consumers");
+  if (!mes || mensual === null || resto === undefined) return null;
+  const anual = general.match(new RegExp(`(?:${SUBE}) (\\d*\\.?\\d+) percent over the (?:last 12 months|year)`));
+  const nucleoAnual = resto.match(new RegExp(`(?:${SUBE}) (\\d*\\.?\\d+) percent over the (?:last 12 months|year)`));
+  return { mes, mensual, anual: anual && Number(anual[1]), nucleo: porcentaje(resto, "^"), nucleoAnual: nucleoAnual && Number(nucleoAnual[1]) };
+}
+function leerEmpleo({ texto }) {
+  const mes = enEspanol(texto.match(/\bin (January|February|March|April|May|June|July|August|September|October|November|December)\b/)?.[1]);
+  const signo = texto.match(/\(([+-])([\d,]+)\)/);
+  const frase = texto.match(new RegExp(`employment (?:(${SUBE})|(${BAJA})) by ([\\d,]+)`));
+  const empleos = signo ? Number(signo[1] + signo[2].replace(/,/g, "")) : frase ? Number(frase[3].replace(/,/g, "")) * (frase[2] ? -1 : 1) : null;
+  const tasa = Number(texto.match(/unemployment rate[^.]*?(\d+\.\d) percent/)?.[1]);
+  return mes && Number.isFinite(empleos) && Math.abs(empleos) >= 1000 && tasa ? { mes, empleos, tasa } : null;
+}
+function leerPib({ texto }) {
+  const m = texto.match(/annual rate of \d*\.?\d+ percent in the (first|second|third|fourth) quarter/);
+  const valor = porcentaje(texto, "(?:GDP\\)?|gross domestic product(?: \\(GDP\\))?)");
+  const antes = texto.match(/In the (first|second|third|fourth) quarter,? real GDP/);
+  return m && valor !== null ? { trimestre: TRIMESTRES[m[1]], valor, antes: antes && { trimestre: TRIMESTRES[antes[1]], valor: porcentaje(texto, "quarter,? real GDP") } } : null;
+}
+function leerPce(pagina) {
+  const inicio = pagina.lastIndexOf("From the preceding month");
+  if (inicio < 0) return null;
+  const texto = limpiar(pagina.slice(inicio, inicio + 3000));
+  const mes = enEspanol(texto.match(/PCE price index for (\w+)/)?.[1]);
+  const [mensual, anual] = texto.split("one year ago");
+  if (!mes || !anual) return null;
+  const general = porcentaje(mensual, "PCE price index for \\w+");
+  return general === null ? null : { mes, mensual: general, nucleo: porcentaje(mensual, "energy, the PCE price index"), anual: porcentaje(anual, "PCE price index for \\w+"), nucleoAnual: porcentaje(anual, "energy, the PCE price index") };
+}
+function leerFed(pagina) {
+  const inicio = pagina.lastIndexOf("Committee decided to"); // Las primeras son el resumen cortado de la página
+  if (inicio < 0) return null;
+  const texto = limpiar(pagina.slice(inicio, inicio + 1200));
+  const m = texto.match(/decided to (raise|increase|lower|reduce|maintain|keep) the target range for the federal funds rate (?:by [\d/-]+ percentage points?,? )?(?:at|to) ([\d/-]+) to ([\d/-]+) percent/);
+  if (!m) return null;
+  const [desde, hasta] = [fraccion(m[2]), fraccion(m[3])];
+  return desde < hasta && hasta < 20 ? { accion: /raise|incr/.test(m[1]) ? 1 : /lower|redu/.test(m[1]) ? -1 : 0, desde, hasta } : null;
+}
+function leerBce(pagina) {
+  const inicio = pagina.lastIndexOf("three key ECB interest rates");
+  if (inicio < 0) return null;
+  const texto = limpiar(pagina.slice(Math.max(0, inicio - 300), inicio + 1500));
+  const m = texto.match(/decided to (raise|increase|lower|reduce|cut|keep|leave) the three key ECB interest rates (?:unchanged|by (\d+) basis points)/);
+  const deposito = Number(texto.match(/deposit facility[\s\S]{0,220}?(\d\.\d\d)%/)?.[1]);
+  return m && Number.isFinite(deposito) ? { accion: /raise|incr/.test(m[1]) ? 1 : /keep|leave/.test(m[1]) ? 0 : -1, puntos: Number(m[2]) || 0, deposito } : null;
+}
+
+const frente = (ahora, antes) => (ahora > antes ? "Más alto que" : ahora < antes ? "Más bajo que" : "Igual que");
+const MUEVE_TASAS = "Si el mercado pasa a esperar tasas más altas, el dólar suele fortalecerse y al oro le cuesta más. Si espera tasas más bajas, suele pasar lo contrario.";
+const decision = ({ accion }) => (accion > 0 ? "🔺 **Subió las tasas**" : accion < 0 ? "🔻 **Bajó las tasas**" : "➖ **Dejó las tasas igual**");
+const QUE_ES_TASA = "Cuando las tasas suben, guardar dólares paga más y el oro, que no paga intereses, suele perder atractivo. Cuando bajan, suele pasar lo contrario.";
+
+// Cada fuente dice dónde buscar, qué entrada es la suya y cómo se cuenta.
+const FUENTES = {
+  empleo: {
+    nombre: "empleo de Estados Unidos", lista: "https://www.bls.gov/feed/empsit.rss", organismo: "BLS", es: () => true, leer: leerEmpleo,
+    contar: (d, antes) => `👷 **Empleo de Estados Unidos, ${d.mes}**
+
+• Empleos: **${d.empleos > 0 ? "+" : ""}${cifra(d.empleos, 0)}** ${d.empleos > 0 ? "(se crearon)" : "(se perdieron)"}
+• Desempleo: **${d.tasa.toFixed(1)}%**${antes ? `\n• ${frente(d.empleos, antes.empleos)} lo publicado para ${antes.mes}: ${antes.empleos > 0 ? "+" : ""}${cifra(antes.empleos, 0)} empleos y ${antes.tasa.toFixed(1)}% de desempleo.` : ""}
+
+🧠 **Qué significa**
+Un empleo fuerte suele apuntar a tasas más altas y uno débil, a tasas más bajas. ${MUEVE_TASAS}`,
+  },
+  ipc: {
+    nombre: "inflación de Estados Unidos (IPC)", lista: "https://www.bls.gov/feed/cpi.rss", organismo: "BLS", es: () => true, leer: leerInflacion,
+    contar: (d, antes) => `🛒 **Inflación de Estados Unidos (IPC), ${d.mes}**
+
+• En el mes: **${conSigno(d.mensual)}**${d.anual ? `\n• En 12 meses: **${conSigno(d.anual)}**` : ""}${d.nucleo !== null ? `\n• Sin alimentos ni energía: **${conSigno(d.nucleo)}** en el mes${d.nucleoAnual ? ` y **${conSigno(d.nucleoAnual)}** en 12 meses` : ""}` : ""}${antes ? `\n• ${frente(d.mensual, antes.mensual)} el mes anterior (${antes.mes}: ${conSigno(antes.mensual)}).` : ""}
+
+🧠 **Qué significa**
+Muestra cuánto cambian los precios que paga la gente. Una inflación alta suele apuntar a tasas más altas. ${MUEVE_TASAS}`,
+  },
+  pib: {
+    nombre: "PIB de Estados Unidos", lista: "https://apps.bea.gov/rss/rss.xml", organismo: "BEA", es: (t) => /^(GDP|Gross Domestic Product)(?! by)\b/.test(t), leer: leerPib,
+    contar: (d) => `🏭 **Economía de Estados Unidos (PIB), ${d.trimestre} trimestre**
+
+• Cambio a ritmo anual: **${conSigno(d.valor)}**${d.antes && d.antes.valor !== null ? `\n• ${frente(d.valor, d.antes.valor)} el ${d.antes.trimestre} trimestre (${conSigno(d.antes.valor)}).` : ""}
+
+🧠 **Qué significa**
+Muestra si la economía crece o se frena. Una economía fuerte suele apuntar a tasas más altas. ${MUEVE_TASAS}`,
+  },
+  pce: {
+    nombre: "inflación PCE de Estados Unidos", lista: "https://apps.bea.gov/rss/rss.xml", organismo: "BEA", es: (t) => /^Personal Income and Outlays/.test(t), pagina: true, leer: leerPce,
+    contar: (d) => `🏦 **Inflación PCE de Estados Unidos, ${d.mes}**
+
+• En el mes: **${conSigno(d.mensual)}**${d.anual !== null ? `\n• En 12 meses: **${conSigno(d.anual)}**` : ""}${d.nucleo !== null ? `\n• Sin alimentos ni energía: **${conSigno(d.nucleo)}** en el mes${d.nucleoAnual !== null ? ` y **${conSigno(d.nucleoAnual)}** en 12 meses` : ""}` : ""}
+
+🧠 **Qué significa**
+Es la medida de inflación que más sigue la Reserva Federal, que busca un 2% al año. ${MUEVE_TASAS}`,
+  },
+  fed: {
+    nombre: "decisión de la Reserva Federal", lista: "https://www.federalreserve.gov/feeds/press_monetary.xml", organismo: "Reserva Federal", es: (t) => /FOMC statement$/.test(t), pagina: true, leer: leerFed,
+    contar: (d) => `🏛 **La Reserva Federal ya decidió**
+
+• ${decision(d)}
+• Ahora están entre **${d.desde.toFixed(2)}% y ${d.hasta.toFixed(2)}%**
+
+🧠 **Qué significa**
+${QUE_ES_TASA} Muchas veces pesa más lo que diga sobre los próximos meses que la decisión.
+
+🎙 Media hora después del anuncio suele hablar su presidente, y ahí puede venir otro movimiento fuerte.`,
+  },
+  actas: {
+    nombre: "actas de la Reserva Federal", lista: "https://www.federalreserve.gov/feeds/press_monetary.xml", organismo: "Reserva Federal", es: (t) => /^Minutes of the Federal Open Market Committee/.test(t),
+    leer: ({ titulo }) => ({ reunion: titulo.match(/, (\w+) (\d+)-(\d+), (\d{4})/) }),
+    contar: ({ reunion: r }) => `📜 **La Reserva Federal publicó sus actas**
+
+Cuentan lo que hablaron sus miembros en la reunión${r && enEspanol(r[1]) ? ` del ${r[2]} y ${r[3]} de ${enEspanol(r[1])} de ${r[4]}` : " anterior"}. No cambian las tasas.
+
+🧠 **Por qué importan**
+El mercado busca ahí pistas sobre lo que pueden hacer en las próximas reuniones. Si sorprenden, pueden mover el dólar y el oro.`,
+  },
+  bce: {
+    nombre: "decisión del Banco Central Europeo", lista: "https://www.ecb.europa.eu/rss/press.html", organismo: "Banco Central Europeo", es: (t) => t === "Monetary policy decisions", pagina: true, leer: leerBce, cuantas: 15,
+    contar: (d) => `🇪🇺 **El Banco Central Europeo ya decidió**
+
+• ${decision(d)}${d.puntos ? ` en ${(d.puntos / 100).toFixed(2)} puntos` : ""}
+• Tasa de depósito: **${d.deposito.toFixed(2)}%**
+
+🧠 **Qué significa**
+Mueve sobre todo el euro. Si el euro sube, el dólar suele ceder, y eso puede ayudar al oro. Si baja, suele pasar lo contrario.`,
+  },
+};
+
+// "fallo" es que la página no abrió. "raro" es que abrió, pero no se entendió.
+async function buscarResultado(id, desde, listas = {}) {
+  const fuente = FUENTES[id];
+  const xml = await (listas[fuente.lista] ??= leerPagina(fuente.lista));
+  if (!xml) return { fallo: true };
+  const todas = entradas(xml, fuente.cuantas);
+  const lista = todas.filter((x) => fuente.es(x.titulo) && x.ms);
+  const nueva = lista[0];
+  if (!nueva || nueva.ms < desde) return todas.length ? {} : { fallo: true };
+  let origen = nueva;
+  if (fuente.pagina) origen = await leerPagina(nueva.enlace);
+  if (!origen) return { fallo: true };
+  const datos = fuente.leer(origen);
+  if (!datos) return { raro: nueva.enlace };
+  return { enlace: nueva.enlace, texto: fuente.contar(datos, id === "ipc" || id === "empleo" ? lista[1] && fuente.leer(lista[1]) : null) };
+}
+const armarResultado = (id, { texto, enlace }, oro = "") => ({ ...conFormato(`📰 **Noticia del mercado**
+
+${texto}${oro}
+
+⚠️ El primer movimiento muchas veces se devuelve. Una noticia no es una señal: las señales llegan aparte, con entrada y stop loss.
+
+🔗 Fuente oficial (${FUENTES[id].organismo}): ${enlace}
+
+${AVISO_RIESGO}`), foto: IMAGENES + "vip-resultado.jpg" });
+
+async function publicarNoticias(ahora, env) {
+  const local = enColombia(ahora);
+  const fecha = fechaDe(local);
+  const buscar = [];
+  for (const dato of CALENDARIO) {
+    if (!dato.fechas.includes(fecha)) continue;
+    const hora = instante(fecha, dato.hora, dato.zona);
+    const pasaron = (ahora - hora) / MINUTO;
+    // El BLS y otros cargan la entrada un poco antes de la hora oficial.
+    if (pasaron >= 1 && pasaron < MINUTOS_DE_NOTICIA + 5) for (const id of dato.resultados) buscar.push({ id, desde: hora - 360 * MINUTO, ultimo: pasaron >= MINUTOS_DE_NOTICIA });
+  }
+  // Una vez por hora se mira si la Reserva Federal publicó actas o una decisión fuera de calendario.
+  const habil = local.getUTCDay() % 6 !== 0 && local.getUTCHours() >= 8 && local.getUTCHours() < 18;
+  if (habil && local.getUTCMinutes() >= 5 && local.getUTCMinutes() < 10) {
+    for (const id of ["fed", "actas"]) if (!buscar.some((x) => x.id === id)) buscar.push({ id, desde: ahora - MINUTOS_DE_NOTICIA * MINUTO });
+  }
+  if (!buscar.length) return;
+
+  const [dueno, vip, mensajes] = await Promise.all(["dueno", "vip", "mensajes"].map((dato) => env.DATOS.get(dato)));
+  if (!dueno || !vip || mensajes === "no") return;
+  const listas = {};
+  const avisar = (text) => telegram(env, "sendMessage", { chat_id: dueno, text, link_preview_options: { is_disabled: true } });
+  for (const { id, desde, ultimo } of buscar) {
+    const marca = `hecho:resultado:${fecha}:${id}`;
+    if (await env.DATOS.get(marca)) continue;
+    const marcar = () => env.DATOS.put(marca, "si", { expirationTtl: 2 * 86400 });
+    const nombre = FUENTES[id].nombre;
+    try {
+      const resultado = await buscarResultado(id, desde, listas);
+      if (resultado.raro) {
+        await marcar();
+        await avisar(`📰 Salió una noticia (${nombre}), pero no entendí bien las cifras y preferí no publicarla. Mírala aquí: ${resultado.raro}`);
+      } else if (resultado.texto) {
+        const [precio, antes] = await Promise.all([oroAhora(), env.DATOS.get("oro:antes:" + fecha, "json")]);
+        const oro = precio ? `\n\n🥇 **El oro ahora: ${cifra(precio, 2)}**${antes ? ` ${flecha((precio / antes - 1) * 100)} frente al precio de la alerta previa` : ""}` : "";
+        await marcar(); // Antes de publicar: es mejor que falte a que salga repetida
+        await publicarConImagen(env, vip, armarResultado(id, resultado, oro));
+      } else if (ultimo) {
+        await marcar();
+        await avisar(`📰 No encontré el resultado de hoy (${nombre}), así que no publiqué nada. ${resultado.fallo ? "La página oficial no me abrió." : "Puede que lo hayan aplazado."} Búscalo aquí: ${new URL(FUENTES[id].lista).origin}`);
+      }
+    } catch (error) {
+      await avisar(`❌ No pude publicar la noticia (${nombre}). ${error.message}`);
+    }
+  }
+}
+// /noticias: muestra solo al dueño lo último de cada fuente.
+async function mostrarNoticias(env, chat) {
+  const listas = {};
+  const fallas = [];
+  for (const id of Object.keys(FUENTES)) {
+    const resultado = await buscarResultado(id, 0, listas);
+    if (resultado.texto) await publicarConImagen(env, chat, armarResultado(id, resultado));
+    else fallas.push(FUENTES[id].nombre);
+  }
+  return fallas;
 }
 
 async function planDelOro(env, local) {
@@ -3055,8 +3316,8 @@ __Zonas aproximadas, calculadas con velas diarias de xaus.com. En tu bróker pue
   return {
     contenido: {
       ...conFormato(texto + `\n\n${CONTACTO}`),
-      foto: IMAGENES + "precios.jpg",
-      ...(imagen && { album: { graficas: [imagen], pie: conFormato(`🗺 **Plan del oro**, ${decirDia(local)}\n\nDesliza para ver la gráfica. Las zonas van en el siguiente mensaje 👇`) } }),
+      foto: IMAGENES + "vip-plan.jpg",
+      ...(imagen && { album: { portada: "vip-plan", graficas: [imagen], pie: conFormato(`🗺 **Plan del oro**, ${decirDia(local)}\n\nDesliza para ver la gráfica. Las zonas van en el siguiente mensaje 👇`) } }),
     },
     aviso: imagen ? "" : "⚠️ No pude sacar la gráfica del plan del oro. El texto salió completo.",
   };
@@ -3070,7 +3331,7 @@ async function preparar(env, tema, local) {
   if (tema === "plan") return planDelOro(env, local);
   if (tema === "cierre") {
     const cierre = await cierreDelDia(env, local);
-    return { contenido: conFormato((cierre || `🌙 **Cierre del día**\n${decirDia(local)}\n\n🏁 Hoy no hubo señales cerradas ni quedó ninguna abierta.\n\nNo publicar una señal también es una decisión. Cuando no hay una entrada clara, esperar cuida tu cuenta.\n\n✍️ Aprovecha para repasar tus operaciones de la semana.`) + "\n\n" + AVISO_RIESGO) };
+    return { contenido: { ...conFormato((cierre || `🌙 **Cierre del día**\n${decirDia(local)}\n\n🏁 Hoy no hubo señales cerradas ni quedó ninguna abierta.\n\nNo publicar una señal también es una decisión. Cuando no hay una entrada clara, esperar cuida tu cuenta.\n\n✍️ Aprovecha para repasar tus operaciones de la semana.`) + "\n\n" + AVISO_RIESGO), foto: IMAGENES + "vip-cierre.jpg" } };
   }
   if (tema === "resumen") {
     const resumen = await resumenSemanal(env);
@@ -3082,9 +3343,9 @@ async function preparar(env, tema, local) {
     return { contenido: { encuesta: { pregunta, opciones } }, guardar: () => env.DATOS.put("turno:encuesta", String(turno + 1)) };
   }
   if (tema === "pulso" || tema === "bitcoin") return pulso(env, local, tema === "pulso" ? "xau" : "bitcoin");
-  if (tema === "manana") return { contenido: conFormato(prepararManana(local) + "\n\n" + AVISO_RIESGO) };
+  if (tema === "manana") return { contenido: { ...conFormato(prepararManana(local) + "\n\n" + AVISO_RIESGO), foto: IMAGENES + "vip-manana.jpg" } };
   const { mensaje, turno } = await proximoMensaje(env, tema);
-  if (MENSAJES_VIP[tema]) return { contenido: conFormato(mensaje + "\n\n" + AVISO_RIESGO), guardar: () => env.DATOS.put("turno:" + tema, String(turno + 1)) };
+  if (MENSAJES_VIP[tema]) return { contenido: { ...conFormato(mensaje + "\n\n" + AVISO_RIESGO), foto: `${IMAGENES}vip-${tema}.jpg` }, guardar: () => env.DATOS.put("turno:" + tema, String(turno + 1)) };
   if (tema === "promo") return { contenido: { ...conFormato(mensaje + "\n\n" + AVISO_RIESGO), ...(turno % PROMOS.length === 0 && { foto: IMAGENES + "catalogo.jpg" }) }, guardar: () => env.DATOS.put("turno:promo", String(turno + 1)) };
   return {
     contenido: { ...conFormato(mensaje + PIE), ...(tema === "psicologia" && { foto: `${IMAGENES}psicologia-${(turno % 3) + 1}.jpg` }) },
@@ -3102,6 +3363,7 @@ async function pulso(env, local, id) {
   const n = (valor) => cifra(valor, m.decimales);
   const parte = m.hoy.h > m.hoy.l ? (m.hoy.c - m.hoy.l) / (m.hoy.h - m.hoy.l) : 0.5;
   const lugar = parte > 0.66 ? "cerca del máximo del día" : parte < 0.34 ? "cerca del mínimo del día" : "en la mitad del recorrido del día";
+  const portada = id === "xau" ? "vip-pulso" : "vip-bitcoin";
   const texto = `⏱ **Así va ${id === "xau" ? "el oro" : "bitcoin"} a esta hora**
 ${decirDia(local)}
 
@@ -3114,7 +3376,7 @@ ${detalle(m)}
 • ${m.ritmo >= 1.3 ? "Hoy recorre más de lo normal. El mismo tamaño arriesga más, porque el stop necesita más espacio." : m.ritmo <= 0.7 ? "Hoy se mueve poco. En días así los objetivos lejanos cuestan más." : "El movimiento de hoy es normal. Tu tamaño habitual sigue teniendo sentido."}
 
 __Datos de xaus.com. Describen lo que ya pasó, no son una recomendación de compra o venta.__`;
-  return { contenido: { ...conFormato(texto + "\n\n" + AVISO_RIESGO), ...(imagen && { album: { graficas: [imagen], pie: conFormato(`⏱ **${id === "xau" ? "El oro" : "Bitcoin"} a esta hora**\n\nDesliza para ver la gráfica. El detalle va en el siguiente mensaje 👇`) } }) } };
+  return { contenido: { ...conFormato(texto + "\n\n" + AVISO_RIESGO), foto: `${IMAGENES}${portada}.jpg`, ...(imagen && { album: { portada, graficas: [imagen], pie: conFormato(`⏱ **${id === "xau" ? "El oro" : "Bitcoin"} a esta hora**\n\nDesliza para ver la gráfica. El detalle va en el siguiente mensaje 👇`) } }) } };
 }
 
 function prepararManana(local) {
@@ -3416,11 +3678,11 @@ async function dibujar(m) {
   }
 }
 
-function enviarAlbum(env, chat, { graficas, pie }) {
+function enviarAlbum(env, chat, { graficas, pie, portada = "precios" }) {
   const datos = new FormData();
   datos.set("chat_id", String(chat));
   datos.set("media", JSON.stringify([
-    { type: "photo", media: IMAGENES + "precios.jpg", caption: pie.texto, caption_entities: pie.entidades },
+    { type: "photo", media: `${IMAGENES}${portada}.jpg`, caption: pie.texto, caption_entities: pie.entidades },
     ...graficas.map((_, i) => ({ type: "photo", media: `attach://grafica${i}` })),
   ]));
   graficas.forEach((imagen, i) => datos.set("grafica" + i, imagen, `grafica${i}.png`));
