@@ -47,8 +47,19 @@ Atentos hasta las 10:30 (hora Colombia)
 AVISO CANCELADO XAUUSD: el precio se alejó de la zona
 ```
 
-El bot maneja dos canales. Reenvíale un mensaje de cada uno y elige cuál es: el gratis recibe los mensajes diarios y el VIP, las señales. Con `/senales privado`, `/senales vip` o `/senales canal` cambias a dónde van.
+## Canal gratis y VIP
 
-El VIP recibe además el plan del oro (6:45 a. m.) y el cierre del día (5:10 p. m.), de lunes a viernes, y una alerta 30 minutos antes de los datos de Estados Unidos. Se cambian en `PROGRAMA_VIP`. Con `/bienvenida` se publica y se fija la guía de los miembros.
+Reenvíale al bot un mensaje de cada canal y elige cuál es. Si es un grupo, agrégalo y escribe ahí `/conectar`. Con `/canales` ves si puede publicar en los dos.
+
+- `/gratis`, `/vip` o `/ambos` y tu idea: la redacta y la publica ahí. Sin comando, te la muestra y eliges con un botón.
+- `/programar vip mañana 6 pm ...`: igual, a una hora.
+- `/senal compra oro 100 sl 98 tp 101 102`: te la muestra primero y eliges a dónde sale.
+- `/senales privado`, `vip`, `gratis` o `ambos`: a dónde van las alertas de TradingView.
+
+Lo que sale solo en cada uno está en `PROGRAMA` y `PROGRAMA_VIP`. Los textos del VIP, en `MENSAJES_VIP`, y las promociones del gratis, en `PROMOS`. Con `/bienvenida` se publica y se fija la guía de los miembros.
+
+## Chats privados
+
+Quien escribe VELA recibe el catálogo, la guía en PDF (`guia/`, o la que le mandes al bot) y un mensaje con botones. Lo que contesta cada botón está en `MENU_CLIENTE`. Pruébalo con `/probar vela`.
 
 El resultado de cada cierre publicado cuenta en el resumen del domingo.
