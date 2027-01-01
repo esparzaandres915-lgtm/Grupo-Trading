@@ -21,6 +21,8 @@ Las imágenes que acompañan los mensajes están en `imagenes/`. Para cambiar un
 
 Los precios vienen de [xaus.com](https://xaus.com/api). Las fechas de noticias son de 2027 y salen de los calendarios oficiales de BLS, BEA, la Reserva Federal y el Banco Central Europeo.
 
+Los resultados de inflación, empleo, PIB y tasas se leen de las páginas de esos mismos organismos y se publican solos en el VIP. El texto es fijo, no lo escribe la IA. Si el bot no entiende una cifra, no la publica y le avisa al dueño. `/noticias` muestra lo último de cada fuente, solo al dueño.
+
 ## Formato de las alertas de TradingView
 
 El bot reconoce estos textos y les pone emojis e imagen. Una alerta puede traer varios avisos, uno debajo de otro.
